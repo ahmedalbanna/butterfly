@@ -15,7 +15,7 @@ export const OrderSchema = z.object({
 
 export type Order = z.infer<typeof OrderSchema>;
 
-const STORAGE_KEY = 'luxefinds_orders';
+const STORAGE_KEY = 'maison-papillon_orders';
 
 export function saveOrder(order: Order) {
   try {
@@ -50,7 +50,7 @@ export function createOrderFromCart(input: {
   const tax = 0;
   const shipping = 0;
   return {
-    id: `LX-${Date.now().toString(36).toUpperCase()}`,
+    id: `MP-${Date.now().toString(36).toUpperCase()}`,
     email: input.email,
     items: input.items,
     subtotal: input.subtotal,

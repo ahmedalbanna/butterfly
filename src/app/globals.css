@@ -1,30 +1,75 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 96%;
-    --foreground: 0 0% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 15%;
+    /* Maison Papillon — light (alabaster) */
+    --background: 40 33% 97%;           /* #FBF9F6 */
+    --foreground: 90 6% 11%;            /* #1B1C1A */
+    --card: 0 0% 100%;                  /* surface-container-lowest */
+    --card-foreground: 90 6% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 15%;
-    --primary: 351 33% 58%;
+    --popover-foreground: 90 6% 11%;
+    --primary: 22 85% 8%;               /* #250F03 deep espresso */
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 66%;
-    --secondary-foreground: 0 0% 15%;
-    --muted: 0 0% 90%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 351 33% 90%;
-    --accent-foreground: 351 33% 40%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 88%;
-    --input: 0 0% 88%;
-    --ring: 351 33% 58%;
+    --secondary: 43 100% 24%;           /* #7A5900 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 30 10% 93%;                /* surface-container #EFEEEB */
+    --muted-foreground: 16 12% 28%;     /* on-surface-variant #50443F */
+    --accent: 42 78% 45%;               /* #C9971E burnished gold */
+    --accent-foreground: 38 100% 10%;   /* #312200 */
+    --destructive: 0 75% 42%;           /* #BA1A1A */
+    --destructive-foreground: 0 0% 100%;
+    --border: 20 19% 78%;               /* outline-variant #D4C3BC */
+    --input: 20 19% 78%;
+    --ring: 42 78% 45%;                 /* burnished gold focus */
     --radius: 0.25rem;
+
+    /* Extended Maison Papillon tokens */
+    --surface: 40 33% 97%;
+    --surface-dim: 40 6% 85%;
+    --surface-container-lowest: 0 0% 100%;
+    --surface-container-low: 40 20% 95%;  /* #F5F3F0 */
+    --surface-container: 40 10% 93%;      /* #EFEEEB */
+    --surface-container-high: 40 9% 91%;  /* #EAE8E5 */
+    --surface-container-highest: 40 7% 89%; /* #E4E2DF */
+    --outline: 18 9% 47%;                 /* #82746E */
+    --gold: 42 78% 45%;                   /* #C9971E */
+    --espresso: 22 85% 8%;                /* #250F03 */
+  }
+
+  .dark {
+    --background: 90 5% 7%;             /* #131412 */
+    --foreground: 40 7% 89%;            /* #E4E2DF */
+    --card: 90 5% 11%;                  /* surface-container-low */
+    --card-foreground: 40 7% 89%;
+    --popover: 90 5% 11%;
+    --popover-foreground: 40 7% 89%;
+    --primary: 23 60% 78%;              /* #E9BDA7 */
+    --primary-foreground: 20 43% 19%;   /* #452A1A */
+    --secondary: 40 90% 62%;            /* #F5BE45 */
+    --secondary-foreground: 42 100% 13%;
+    --muted: 90 4% 14%;                 /* surface-container */
+    --muted-foreground: 20 19% 78%;     /* on-surface-variant */
+    --accent: 40 90% 62%;
+    --accent-foreground: 42 100% 13%;
+    --destructive: 6 100% 84%;
+    --destructive-foreground: 0 100% 21%;
+    --border: 16 12% 28%;               /* outline-variant dark */
+    --input: 16 12% 28%;
+    --ring: 40 90% 62%;
+
+    --surface: 90 5% 7%;
+    --surface-dim: 90 5% 7%;
+    --surface-container-lowest: 90 5% 5%;
+    --surface-container-low: 90 6% 11%;
+    --surface-container: 90 4% 12%;
+    --surface-container-high: 90 3% 16%;
+    --surface-container-highest: 90 2% 20%;
+    --outline: 18 9% 57%;
+    --gold: 40 90% 62%;
+    --espresso: 23 60% 78%;
   }
 }
 
@@ -33,10 +78,40 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
+  }
+  ::selection {
+    background: hsl(var(--accent) / 0.25);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-playfair), 'Playfair Display', serif;
+  }
+  .hairline-b {
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .hairline-t {
+    border-top: 1px solid hsl(var(--border));
+  }
+  .hairline {
+    border: 1px solid hsl(var(--border));
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .editorial-eyebrow {
+    font-family: var(--font-raleway), 'Raleway', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
   }
 }
 
@@ -47,6 +122,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-subtle-zoom { animation: none !important; }
-  .animate-magic-sparkle { animation: none !important; }
 }

@@ -8,34 +8,40 @@ import { PRODUCTS } from '@/lib/products';
 import { useCart } from '@/context/cart-context';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  Accordion, 
-  AccordionContent, 
-  AccordionItem, 
-  AccordionTrigger 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
-import { ChevronRight, ShoppingBag, ShieldCheck, Truck, RefreshCcw } from 'lucide-react';
+import { ChevronRight, ShoppingBag, ShieldCheck, Truck, RefreshCcw, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { track } from '@/lib/analytics';
+import { useVoiceCall } from '@/context/voice-call-context';
+import { ProductJsonLd } from '@/components/json-ld';
 
 export default function ProductPage() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const { startCall } = useVoiceCall();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  
+
   const product = PRODUCTS.find(p => p.id === id);
 
   if (!product) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen bg-background">
         <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center p-4">
-          <h1 className="text-3xl font-headline mb-4">Product not found</h1>
-          <p className="text-muted-foreground mb-6">The piece you seek is no longer in our boutique.</p>
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+          <p className="editorial-eyebrow text-accent mb-3">Maison Papillon</p>
+          <h1 className="font-headline text-3xl md:text-4xl text-primary mb-4">Piece not found</h1>
+          <p className="text-muted-foreground font-body mb-8">The requested piece is not in the current collection.</p>
           <Link href="/shop">
-            <Button className="bg-primary text-white">Back to Shop</Button>
+            <Button className="bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground rounded-none uppercase text-[11px] tracking-[0.12em] font-semibold h-11 px-6">
+              Return to Collection
+            </Button>
           </Link>
         </div>
       </div>
@@ -49,132 +55,166 @@ export default function ProductPage() {
   const handleAddToCart = () => {
     if (isOutOfStock) {
       toast({
-        title: "Out of stock",
-        description: `${product.name} is currently unavailable.`,
+        title: "Unavailable",
+        description: "This piece is currently unavailable. Contact a private stylist for availability.",
         variant: "destructive",
       });
       return;
     }
+
     addToCart({
       id: product.id,
       name: product.name,
       price: product.price,
       image: product.image
     });
+    track('add_to_bag', { productId: product.id, price: product.price, sku: product.sku, source: 'product' });
+
     toast({
-      title: "Added to bag",
-      description: `${product.name} has been added to your boutique bag.`,
+      title: "Added to selection",
+      description: `${product.name} (${product.sku}) has been added to your selection.`,
     });
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
-      
-      <main className="container mx-auto px-4 py-8 md:py-16">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground mb-8">
-          <Link href="/shop" className="hover:text-primary">Shop</Link>
-          <ChevronRight className="w-3 h-3" />
-          <Link href={`/shop?category=${product.category}`} className="hover:text-primary">{product.category}</Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-primary font-bold truncate">{product.name}</span>
-        </div>
+      <ProductJsonLd product={{ ...product, id: product.id }} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
+      <main className="mx-auto max-w-maison w-full px-4 md:px-8 py-10 md:py-14 flex-1">
+        {/* Breadcrumbs */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-mono text-[11px] tracking-[0.05em] uppercase text-muted-foreground mb-10 md:mb-14">
+          <Link href="/" className="hover:text-accent transition-colors duration-state">Home</Link>
+          <ChevronRight className="w-3 h-3" aria-hidden="true" />
+          <Link href="/shop" className="hover:text-accent transition-colors duration-state">Collection</Link>
+          <ChevronRight className="w-3 h-3" aria-hidden="true" />
+          <span className="text-foreground truncate">{product.name}</span>
+        </nav>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Gallery */}
-          <div className="space-y-4">
-            <div className="relative aspect-[4/5] bg-muted overflow-hidden rounded-sm shadow-sm group">
-              <Image 
-                src={activeImage} 
-                alt={`${product.name} - view ${activeImageIndex + 1}`} 
-                fill 
+          <div className="lg:col-span-7 space-y-4">
+            <div className="relative aspect-[4/5] bg-surface-container-low overflow-hidden border border-border">
+              <Image
+                src={activeImage}
+                alt={product.name}
+                fill
+                className="object-cover"
                 priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-opacity duration-300"
+                sizes="(max-width: 1024px) 100vw, 58vw"
               />
               {isOutOfStock && (
-                <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                  <Badge variant="destructive" className="text-sm uppercase tracking-widest px-4 py-2 rounded-none">Sold Out</Badge>
+                <div className="absolute top-4 left-4 bg-background/95 border border-border px-4 py-2">
+                  <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground">Unavailable</span>
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-4 gap-4">
-              {product.images.slice(0, 4).map((img, idx) => (
-                <button
-                  key={`${product.id}-thumb-${idx}`}
-                  onClick={() => setActiveImageIndex(idx)}
-                  aria-label={`View ${product.name} image ${idx + 1}`}
-                  className={cn(
-                    "aspect-square relative bg-muted rounded-sm overflow-hidden border-2 transition-all",
-                    activeImageIndex === idx ? "border-primary opacity-100" : "border-transparent opacity-70 hover:opacity-100 hover:border-primary/30"
-                  )}
-                >
-                   <Image src={img} alt={`${product.name} thumbnail ${idx + 1}`} fill className="object-cover" sizes="20vw" />
-                </button>
-              ))}
-            </div>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">SKU: {product.sku} • {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}</p>
+            {product.images.length > 1 && (
+              <div className="grid grid-cols-4 gap-3" role="listbox" aria-label="Product images">
+                {product.images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveImageIndex(i)}
+                    role="option"
+                    aria-selected={activeImageIndex === i}
+                    aria-label={`View image ${i + 1} of ${product.name}`}
+                    className={cn(
+                      "relative aspect-square overflow-hidden border transition-colors duration-state bg-surface-container-low",
+                      activeImageIndex === i ? "border-accent" : "border-border hover:border-muted-foreground"
+                    )}
+                  >
+                    <Image src={img} alt="" fill className="object-cover" sizes="120px" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Details */}
-          <div className="flex flex-col space-y-8">
-            <div className="space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <h1 className="text-4xl md:text-5xl font-headline">{product.name}</h1>
-                {product.featured && <Badge className="bg-primary text-white rounded-full uppercase text-[10px] tracking-widest">Featured</Badge>}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="space-y-5 pb-8 border-b border-border">
+              <p className="editorial-eyebrow text-accent">{product.category}</p>
+              <h1 className="font-headline text-3xl md:text-5xl font-normal tracking-[-0.02em] leading-[1.1] text-primary">
+                {product.name}
+              </h1>
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                <p className="font-mono text-2xl md:text-3xl tabular-nums text-primary">${product.price.toLocaleString()}</p>
+                <span className="font-mono text-[11px] tracking-[0.05em] text-muted-foreground uppercase">{product.sku}</span>
               </div>
-              <div className="flex items-baseline gap-3">
-                <p className="text-2xl font-body font-light">${product.price.toLocaleString()}</p>
-                {isLowStock && <span className="text-xs font-bold uppercase tracking-widest text-amber-600">Low stock</span>}
-                {isOutOfStock && <span className="text-xs font-bold uppercase tracking-widest text-destructive">Out of stock</span>}
-              </div>
-            </div>
-
-            <p className="text-muted-foreground leading-relaxed">
-              {product.description}
-            </p>
-
-            <Button 
-              size="lg" 
-              disabled={isOutOfStock}
-              className="w-full h-14 rounded-none bg-primary text-white text-lg font-bold tracking-widest uppercase hover:bg-primary/90 disabled:opacity-50"
-              onClick={handleAddToCart}
-            >
-              <ShoppingBag className="mr-2 h-5 w-5" /> {isOutOfStock ? 'Out of Stock' : 'Add To Bag'}
-            </Button>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y">
-              <div className="flex flex-col items-center text-center space-y-2">
-                <Truck className="w-5 h-5 text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-tighter">Free Shipping</span>
-              </div>
-              <div className="flex flex-col items-center text-center space-y-2">
-                <ShieldCheck className="w-5 h-5 text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-tighter">Secure Payment</span>
-              </div>
-              <div className="flex flex-col items-center text-center space-y-2">
-                <RefreshCcw className="w-5 h-5 text-primary" />
-                <span className="text-[10px] font-bold uppercase tracking-tighter">Easy Returns</span>
+              <div aria-live="polite">
+                {isOutOfStock && (
+                  <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-destructive">Currently unavailable</p>
+                )}
+                {isLowStock && (
+                  <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-accent">Only {product.stock} remaining in the atelier</p>
+                )}
               </div>
             </div>
 
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="item-1">
-                <AccordionTrigger className="uppercase text-xs tracking-widest font-bold">Materials</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
-                  {product.materials}
+            <div className="py-8 border-b border-border space-y-4">
+              <p className="font-body text-base text-foreground/90 leading-relaxed">{product.description}</p>
+              <div className="grid grid-cols-1 gap-3 pt-2">
+                <div className="flex gap-4">
+                  <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground w-24 shrink-0 pt-0.5">Materials</span>
+                  <span className="font-body text-sm text-foreground leading-relaxed">{product.materials}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="py-8 space-y-3">
+              <Button
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                className="w-full h-13 md:h-14 bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground rounded-none uppercase tracking-[0.12em] font-semibold text-[11px] transition-colors duration-state ease-state disabled:opacity-40"
+              >
+                <ShoppingBag className="mr-2 w-4 h-4" aria-hidden="true" />
+                {isOutOfStock ? 'Unavailable' : 'Add to Selection'}
+              </Button>
+              <Button
+                onClick={() => startCall({ name: product.name, materials: product.materials })}
+                variant="outline"
+                className="w-full h-12 rounded-none border-border hover:bg-surface-container-low uppercase tracking-[0.12em] font-semibold text-[11px] transition-colors duration-state ease-state"
+              >
+                <Phone className="mr-2 w-4 h-4" aria-hidden="true" />
+                Consult Stylist
+              </Button>
+            </div>
+
+            <Accordion type="single" collapsible className="w-full border-t border-border">
+              <AccordionItem value="details" className="border-b border-border">
+                <AccordionTrigger className="font-mono text-[11px] tracking-[0.08em] uppercase hover:text-accent hover:no-underline py-5">Specifications &amp; Care</AccordionTrigger>
+                <AccordionContent className="pb-6 space-y-4">
+                  <div className="flex gap-4">
+                    <span className="font-mono text-[11px] tracking-[0.05em] uppercase text-muted-foreground w-24 shrink-0">Reference</span>
+                    <span className="font-mono text-sm text-foreground">{product.sku}</span>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="font-mono text-[11px] tracking-[0.05em] uppercase text-muted-foreground w-24 shrink-0">Materials</span>
+                    <span className="font-body text-sm text-foreground leading-relaxed">{product.materials}</span>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="font-mono text-[11px] tracking-[0.05em] uppercase text-muted-foreground w-24 shrink-0">Care</span>
+                    <span className="font-body text-sm text-foreground leading-relaxed">{product.care}</span>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="item-2">
-                <AccordionTrigger className="uppercase text-xs tracking-widest font-bold">Care Instructions</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
-                  {product.care}
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="item-3">
-                <AccordionTrigger className="uppercase text-xs tracking-widest font-bold">Sustainability</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
-                  Our materials are ethically sourced and hand-crafted in small batches to minimize waste and ensure the highest quality standards.
+              <AccordionItem value="delivery" className="border-b border-border">
+                <AccordionTrigger className="font-mono text-[11px] tracking-[0.08em] uppercase hover:text-accent hover:no-underline py-5">Delivery &amp; Returns</AccordionTrigger>
+                <AccordionContent className="pb-6">
+                  <ul className="space-y-4 text-sm font-body text-foreground">
+                    <li className="flex gap-3 items-start">
+                      <Truck className="w-4 h-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
+                      <span><span className="font-semibold">Complimentary delivery.</span> Insured shipping on every order, prepared within 2–4 business days.</span>
+                    </li>
+                    <li className="flex gap-3 items-start">
+                      <RefreshCcw className="w-4 h-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
+                      <span><span className="font-semibold">30-day returns.</span> Return unworn pieces in original packaging within 30 days of receipt.</span>
+                    </li>
+                    <li className="flex gap-3 items-start">
+                      <ShieldCheck className="w-4 h-4 text-accent mt-0.5 shrink-0" aria-hidden="true" />
+                      <span><span className="font-semibold">Maison guarantee.</span> Each piece is verified against Maison Papillon craft standards.</span>
+                    </li>
+                  </ul>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

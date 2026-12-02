@@ -10,7 +10,7 @@ describe('orders', () => {
       items: [{ id: 'p1', name: 'Ring', price: 100, image: 'http://img', quantity: 2 }],
       subtotal: 200,
     });
-    expect(order.id).toMatch(/^LX-/);
+    expect(order.id).toMatch(/^MP-/);
     expect(order.total).toBe(200);
     expect(order.status).toBe('confirmed');
     expect(new Date(order.createdAt).toISOString()).toBe(order.createdAt);

@@ -5,7 +5,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItemSchema, CartArraySchema, type CartItem } from '@/lib/cart-schema';
 export { CartItemSchema, type CartItem } from '@/lib/cart-schema';
 
-const STORAGE_KEY = 'luxefinds_cart';
+const STORAGE_KEY = 'maison-papillon_cart';
 
 type CartContextType = {
   cart: CartItem[];

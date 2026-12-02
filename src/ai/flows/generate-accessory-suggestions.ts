@@ -44,23 +44,23 @@ export async function generateAccessorySuggestions(
   return generateAccessorySuggestionsFlow(input);
 }
 
-const CATALOG_NAMES = PRODUCTS.map(p => `${p.name} (${p.category})`).join(', ');
+const CATALOG_NAMES = PRODUCTS.map(p => `${p.name} [${p.sku}] (${p.category}, $${p.price.toLocaleString()})`).join('; ');
 
 const prompt = ai.definePrompt({
   name: 'generateAccessorySuggestionsPrompt',
   input: {schema: GenerateAccessorySuggestionsInputSchema},
   output: {schema: GenerateAccessorySuggestionsOutputSchema},
-  prompt: `You are The Luxe Stylist for LuxeFinds. Suggest 3-5 exquisite accessories ONLY from this catalog: ${CATALOG_NAMES}.
+  prompt: `You are the private stylist at Maison Papillon. Suggest 3-5 pieces ONLY from this catalog: ${CATALOG_NAMES}.
 
-We have these exact pieces. Respond with exact product names from the catalog that complement the look.
+  Respond with exact product names from the catalog that complement the look. Name concrete materials and proportions in your reasoning, never generic filler.
 
   {% if imageUri %}
   Outfit Image: {{media url=imageUri}}
   {% else %}
   Style Description: {{{styleDescription}}}
   {% endif %}
-  
-  Return ONLY product names that exist in the catalog. Example: ["Rose Gold Diamond Necklace", "Minimalist Gold Hoop Earrings"]
+
+  Return ONLY product names that exist in the catalog. Example: ["Éclat Diamond Pendant", "Filament Gold Band"]
   `,
 });
 

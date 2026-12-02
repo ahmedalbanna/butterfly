@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Style AI',
-  description: 'Let the Luxe Stylist curate exquisite accessories for your outfit — upload a photo or describe your style.',
+  title: 'Style Atelier',
+  description: 'Describe an occasion or share a look, and the Maison Papillon private stylist will cite pieces from the collection.',
 };
 
 export default function ShowcaseLayout({ children }: { children: React.ReactNode }) {

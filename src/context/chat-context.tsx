@@ -23,7 +23,7 @@ type ChatContextType = {
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'luxefinds_chat';
+const STORAGE_KEY = 'maison-papillon_chat';
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 8;
 
@@ -41,7 +41,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     {
       id: 'welcome',
       role: 'model',
-      content: "Welcome to LuxeFinds. I am your personal stylist. How may I assist you in finding your next exquisite piece today?",
+      content: "Welcome to Maison Papillon. I am your private stylist. Share the occasion, materials, or silhouette you have in mind, and I will guide you to the pieces that suit it.",
       timestamp: new Date(),
     }
   ]);
@@ -70,7 +70,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       {
         id: 'welcome',
         role: 'model',
-        content: "Welcome to LuxeFinds. I am your personal stylist. How may I assist you in finding your next exquisite piece today?",
+        content: "Welcome to Maison Papillon. I am your private stylist. Share the occasion, materials, or silhouette you have in mind, and I will guide you to the pieces that suit it.",
         timestamp: new Date(),
       }
     ]);

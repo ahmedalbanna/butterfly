@@ -5,7 +5,6 @@ import { useCart } from '@/context/cart-context';
 import { useVoiceCall } from '@/context/voice-call-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, ShieldCheck, Phone, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
@@ -60,7 +59,7 @@ export default function CheckoutPage() {
 
   const onSubmit = (values: CheckoutValues) => {
     if (cart.length === 0) {
-      toast({ title: "Bag empty", description: "Add pieces before checkout.", variant: "destructive" });
+      toast({ title: "Selection empty", description: "Add pieces to your selection before checkout.", variant: "destructive" });
       return;
     }
     const order = createOrderFromCart({ email: values.email, items: cart, subtotal: cartTotal });
@@ -70,153 +69,181 @@ export default function CheckoutPage() {
     setIsSuccess(true);
     toast({
       title: "Order confirmed",
-      description: `Order ${order.id} confirmed. Confirmation sent to ${values.email}.`,
+      description: `Order ${order.id} confirmed. A confirmation has been prepared for ${values.email}.`,
     });
     clearCart();
   };
 
   if (!isHydrated) {
-    return <div className="min-h-screen bg-black text-white flex items-center justify-center">Loading boutique...</div>;
+    return <div className="min-h-screen bg-background text-foreground flex items-center justify-center font-mono text-xs tracking-[0.08em] uppercase text-muted-foreground">Loading selection…</div>;
   }
 
   if (isSuccess && orderId) {
     return (
-      <div className="min-h-screen bg-black text-white p-6 md:p-12 lg:p-24 flex items-center justify-center">
-        <div className="max-w-lg w-full text-center space-y-8 border border-white/10 bg-white/5 p-12">
-          <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto" />
-          <div>
-            <h1 className="text-3xl font-headline italic">Thank you</h1>
-            <p className="text-primary uppercase tracking-widest text-xs mt-2">Order {orderId} confirmed</p>
+      <div className="min-h-screen bg-background text-foreground p-6 md:p-12 lg:p-24 flex items-center justify-center">
+        <div className="max-w-lg w-full text-center space-y-8 border border-border bg-surface-container-lowest p-10 md:p-14">
+          <div className="w-14 h-14 mx-auto border border-accent/40 flex items-center justify-center">
+            <CheckCircle2 className="w-6 h-6 text-accent" />
           </div>
-          <p className="text-white/60 text-sm leading-relaxed">A confirmation has been prepared. Our stylist will contact you shortly. Your exquisite pieces are being curated for shipment.</p>
-          <div className="flex gap-3 justify-center">
-            <Link href="/shop"><Button className="bg-primary text-white rounded-none uppercase tracking-widest">Continue Shopping</Button></Link>
-            <Link href="/"><Button variant="outline" className="border-white/20 text-white rounded-none uppercase tracking-widest">Back to Collection</Button></Link>
+          <div className="space-y-2">
+            <p className="editorial-eyebrow text-accent">Maison Papillon</p>
+            <h1 className="text-3xl md:text-4xl font-headline font-medium tracking-tight text-primary">Order Confirmed</h1>
+            <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground">Reference {orderId}</p>
+          </div>
+          <p className="text-muted-foreground text-sm leading-relaxed font-body max-w-sm mx-auto">
+            A confirmation has been prepared. Your selected pieces are being curated for insured delivery.
+          </p>
+          <div className="flex gap-3 justify-center flex-wrap">
+            <Link href="/shop">
+              <Button className="bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground rounded-none uppercase tracking-[0.12em] font-semibold text-[11px] h-11 px-6">
+                Continue Browsing
+              </Button>
+            </Link>
+            <Link href="/">
+              <Button variant="outline" className="border-border text-foreground rounded-none uppercase tracking-[0.12em] font-semibold text-[11px] h-11 px-6">
+                Return Home
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
     );
   }
 
+  const fieldClass = "bg-background border-border text-foreground rounded-none h-11 font-body focus-visible:ring-accent focus-visible:border-accent";
+  const labelClass = "text-muted-foreground font-mono text-[11px] tracking-[0.08em] uppercase";
+
   return (
-    <div className="min-h-screen bg-black text-white p-6 md:p-12 lg:p-20">
-      <div className="max-w-6xl mx-auto space-y-12">
-        <header className="flex flex-col md:flex-row justify-between gap-4 items-start md:items-center">
-          <Link href="/">
-            <Button variant="ghost" className="text-white hover:text-primary gap-2 px-0">
-              <ArrowLeft className="w-4 h-4" /> Back to Collection
-            </Button>
-          </Link>
-          <div className="text-left md:text-right">
-            <h1 className="text-3xl md:text-5xl font-headline italic">Checkout</h1>
-            <p className="text-primary uppercase tracking-widest text-xs mt-2">Secure Luxury Checkout</p>
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto max-w-maison px-4 md:px-8 py-10 md:py-14">
+        <header className="flex flex-col md:flex-row justify-between gap-6 items-start md:items-end mb-12 pb-8 border-b border-border">
+          <div className="space-y-3">
+            <Link href="/cart" className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground hover:text-accent transition-colors duration-state">
+              <ArrowLeft className="w-3.5 h-3.5" /> Return to Selection
+            </Link>
+            <p className="editorial-eyebrow text-accent">Secure Checkout</p>
+            <h1 className="text-4xl md:text-5xl font-headline font-normal tracking-[-0.02em] text-primary">Checkout</h1>
           </div>
+          <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground flex items-center gap-2">
+            <ShieldCheck className="w-3.5 h-3.5 text-accent" /> Encrypted transaction
+          </p>
         </header>
 
         {cart.length === 0 ? (
-          <div className="text-center py-20 border border-dashed border-white/10">
-            <p className="font-headline text-2xl mb-4">Your bag is empty</p>
-            <p className="text-white/60 mb-8">Discover our curated collection.</p>
-            <Link href="/shop"><Button className="bg-primary text-white rounded-none uppercase tracking-widest">Browse Boutique</Button></Link>
+          <div className="text-center py-20 border border-dashed border-border bg-surface-container-low/30">
+            <p className="font-headline text-3xl text-primary mb-3">Your selection is empty</p>
+            <p className="text-muted-foreground font-body mb-8">Discover pieces from the collection.</p>
+            <Link href="/shop">
+              <Button className="bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground rounded-none uppercase tracking-[0.12em] font-semibold text-[11px] h-11 px-6">
+                Browse Collection
+              </Button>
+            </Link>
           </div>
         ) : (
-          <main className="grid grid-cols-1 lg:grid-cols-5 gap-12">
+          <main className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
             {/* Form */}
-            <section className="lg:col-span-3 space-y-8">
+            <section className="lg:col-span-7 space-y-8">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 bg-white/5 border border-white/10 p-6 md:p-8">
-                  <div>
-                    <h2 className="text-lg font-bold uppercase tracking-widest border-b border-white/10 pb-3 mb-6">Contact & Shipping</h2>
-                    <div className="grid gap-4">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
+                  <div className="border border-border bg-surface-container-lowest p-6 md:p-8 space-y-6">
+                    <h2 className="editorial-eyebrow text-primary pb-4 border-b border-border">Contact &amp; Delivery</h2>
+                    <div className="grid gap-5">
                       <FormField control={form.control} name="email" render={({ field }) => (
-                        <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Email</FormLabel><FormControl><Input placeholder="you@example.com" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Email</FormLabel><FormControl><Input placeholder="you@example.com" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="fullName" render={({ field }) => (
-                        <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Full Name</FormLabel><FormControl><Input placeholder="Alexandra Rose" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Full Name</FormLabel><FormControl><Input placeholder="Alexandra Moreau" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="address" render={({ field }) => (
-                        <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Address</FormLabel><FormControl><Input placeholder="123 Luxury Ave" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Address</FormLabel><FormControl><Input placeholder="12 Rue du Faubourg" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <div className="grid grid-cols-2 gap-4">
                         <FormField control={form.control} name="city" render={({ field }) => (
-                          <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">City</FormLabel><FormControl><Input placeholder="Paris" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>City</FormLabel><FormControl><Input placeholder="Paris" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="postalCode" render={({ field }) => (
-                          <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Postal Code</FormLabel><FormControl><Input placeholder="75001" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>Postal Code</FormLabel><FormControl><Input placeholder="75008" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                       </div>
                       <FormField control={form.control} name="country" render={({ field }) => (
-                        <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Country</FormLabel><FormControl><Input placeholder="France" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Country</FormLabel><FormControl><Input placeholder="France" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                     </div>
                   </div>
 
-                  <div>
-                    <h2 className="text-lg font-bold uppercase tracking-widest border-b border-white/10 pb-3 mb-6">Payment</h2>
-                    <div className="grid gap-4">
+                  <div className="border border-border bg-surface-container-lowest p-6 md:p-8 space-y-6">
+                    <h2 className="editorial-eyebrow text-primary pb-4 border-b border-border">Payment</h2>
+                    <div className="grid gap-5">
                       <FormField control={form.control} name="cardNumber" render={({ field }) => (
-                        <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Card Number</FormLabel><FormControl><Input placeholder="4242424242424242" maxLength={16} className="bg-black/40 border-white/20 text-white rounded-none tracking-widest" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Card Number</FormLabel><FormControl><Input placeholder="4242424242424242" maxLength={16} className={`${fieldClass} font-mono tracking-[0.05em]`} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <div className="grid grid-cols-2 gap-4">
                         <FormField control={form.control} name="expiry" render={({ field }) => (
-                          <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">Expiry (MM/YY)</FormLabel><FormControl><Input placeholder="12/28" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>Expiry (MM/YY)</FormLabel><FormControl><Input placeholder="12/28" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="cvc" render={({ field }) => (
-                          <FormItem><FormLabel className="text-white/80 uppercase text-xs tracking-widest">CVC</FormLabel><FormControl><Input placeholder="123" className="bg-black/40 border-white/20 text-white rounded-none" {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>CVC</FormLabel><FormControl><Input placeholder="123" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                       </div>
-                      <p className="text-[10px] uppercase tracking-widest text-white/30 flex items-center gap-2"><ShieldCheck className="w-3 h-3" /> Demo checkout — no real charge. Use test card 4242...</p>
+                      <p className="font-mono text-[10px] tracking-[0.05em] text-muted-foreground flex items-center gap-2 uppercase">
+                        <ShieldCheck className="w-3 h-3 text-accent" /> Demo checkout — no real charge. Use test card 4242…
+                      </p>
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full h-14 bg-primary hover:bg-white hover:text-primary text-white rounded-none uppercase tracking-widest font-bold transition-all">
-                    Pay ${total.toLocaleString()} — Complete Order
+                  <Button type="submit" className="w-full h-13 md:h-14 bg-primary hover:bg-accent hover:text-accent-foreground text-primary-foreground rounded-none uppercase tracking-[0.12em] font-semibold text-[11px] transition-colors duration-state ease-state">
+                    Complete Order — ${total.toLocaleString()}
                   </Button>
                 </form>
               </Form>
             </section>
 
             {/* Summary */}
-            <section className="lg:col-span-2 space-y-6">
-              <div className="bg-white/5 border border-white/10 p-6 md:p-8 space-y-6 h-fit sticky top-6">
-                <h2 className="text-lg font-bold uppercase tracking-widest border-b border-white/10 pb-3">Order Summary</h2>
-                <div className="space-y-4 max-h-[40vh] overflow-auto pr-2">
+            <section className="lg:col-span-5">
+              <div className="bg-surface-container-lowest border border-border p-6 md:p-8 space-y-6 lg:sticky lg:top-10">
+                <h2 className="editorial-eyebrow text-primary pb-4 border-b border-border">Order Summary</h2>
+                <div className="space-y-5 max-h-[40vh] overflow-auto pr-1">
                   {cart.map((item) => (
-                    <div key={item.id} className="flex gap-4 items-center">
-                      <div className="relative w-16 h-20 bg-white/5 rounded-sm overflow-hidden border border-white/10 shrink-0">
+                    <div key={item.id} className="flex gap-4 items-start">
+                      <div className="relative w-16 h-20 bg-surface-container-low overflow-hidden border border-border shrink-0">
                         <Image src={item.image} alt={item.name} fill className="object-cover" sizes="64px" />
-                        <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">{item.quantity}</span>
+                        <span className="absolute -top-1.5 -right-1.5 bg-accent text-accent-foreground text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-mono">{item.quantity}</span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-headline text-sm truncate">{item.name}</h3>
-                        <p className="text-white/40 text-xs">Qty: {item.quantity}</p>
+                      <div className="flex-1 min-w-0 pt-1">
+                        <h3 className="font-headline text-base text-primary truncate">{item.name}</h3>
+                        <p className="font-mono text-[11px] text-muted-foreground tabular-nums mt-1">Qty {item.quantity}</p>
                       </div>
-                      <p className="text-primary font-bold text-sm">${(item.price * item.quantity).toLocaleString()}</p>
+                      <p className="font-mono text-sm tabular-nums text-primary pt-1">${(item.price * item.quantity).toLocaleString()}</p>
                     </div>
                   ))}
                 </div>
-                <div className="space-y-3 pt-4 border-t border-white/10">
-                  <div className="flex justify-between text-xs uppercase tracking-widest text-white/60">
-                    <span>Subtotal</span><span>${cartTotal.toLocaleString()}</span>
+                <div className="space-y-3 pt-4 border-t border-border font-body text-sm">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Subtotal</span><span className="font-mono tabular-nums">${cartTotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-xs uppercase tracking-widest text-white/60">
-                    <span>Shipping</span><span className="text-green-400">Complimentary</span>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Shipping</span><span className="font-mono text-[11px] tracking-[0.05em] uppercase text-accent">Complimentary</span>
                   </div>
-                  <div className="flex justify-between text-xs uppercase tracking-widest text-white/60">
-                    <span>Tax</span><span>${tax.toLocaleString()}</span>
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Tax</span><span className="font-mono tabular-nums">${tax.toLocaleString()}</span>
                   </div>
-                  <div className="h-px bg-white/10" />
-                  <div className="flex justify-between text-xl font-headline font-bold">
-                    <span>Total</span><span className="text-primary">${total.toLocaleString()}</span>
+                  <div className="h-px bg-border" />
+                  <div className="flex justify-between items-baseline text-primary">
+                    <span className="font-headline text-xl">Total</span>
+                    <span className="font-mono text-lg tabular-nums">${total.toLocaleString()}</span>
                   </div>
                 </div>
-                {!isCalling && (
-                  <Button variant="outline" onClick={() => startCall({ name: cart[0].name, materials: "selected items" })} className="w-full h-11 border-white/20 text-white hover:bg-white/10 rounded-none uppercase tracking-widest text-xs">
-                    <Phone className="w-4 h-4 mr-2" /> Request Call Support
+                {!isCalling && cart[0] && (
+                  <Button
+                    variant="outline"
+                    onClick={() => startCall({ name: cart[0].name, materials: "selected pieces" })}
+                    className="w-full h-11 border-border text-foreground hover:bg-surface-container-low rounded-none uppercase tracking-[0.12em] font-semibold text-[11px]"
+                  >
+                    <Phone className="w-4 h-4 mr-2" /> Consult Stylist
                   </Button>
                 )}
-                <div className="flex items-center justify-center gap-2 text-[10px] text-white/40 uppercase tracking-widest">
-                  <ShieldCheck className="w-3 h-3" /> Secure Luxury Checkout
+                <div className="flex items-center justify-center gap-2 font-mono text-[10px] text-muted-foreground tracking-[0.05em] uppercase">
+                  <ShieldCheck className="w-3 h-3" /> Secure checkout
                 </div>
               </div>
             </section>

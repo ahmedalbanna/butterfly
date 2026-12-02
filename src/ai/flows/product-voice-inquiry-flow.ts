@@ -38,7 +38,7 @@ const productVoiceInquiryFlow = ai.defineFlow(
   },
   async (input) => {
     assertGenkitConfigured();
-    const promptText = `Speaker1: Hello! Thank you for inquiring about our ${input.productName}. This exquisite piece is meticulously crafted from ${input.productMaterials}. It represents the pinnacle of luxury and sophistication in our collection. How may I assist you further with this selection?`;
+    const promptText = `Speaker1: Thank you for your interest in ${input.productName}. This piece is crafted from ${input.productMaterials}. I can speak to its proportions, how it sits, and what it pairs with from the Maison Papillon collection. Which detail would you like to examine first?`;
 
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),

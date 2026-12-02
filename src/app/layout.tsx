@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import { Alegreya } from 'next/font/google';
+import { Playfair_Display, Raleway, Spline_Sans_Mono } from 'next/font/google';
 import './globals.css';
 import {CartProvider} from '@/context/cart-context';
 import {VoiceCallProvider} from '@/context/voice-call-context';
@@ -12,31 +12,46 @@ import {ErrorBoundary} from '@/components/error-boundary';
 import {ConsentBanner} from '@/components/consent-banner';
 import {OrganizationJsonLd} from '@/components/json-ld';
 
-const alegreya = Alegreya({
+const playfair = Playfair_Display({
   subsets: ['latin'],
   display: 'swap',
-  weight: ['400','500','600','700','800'],
-  style: ['normal','italic'],
-  variable: '--font-alegreya',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-playfair',
+});
+
+const raleway = Raleway({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-raleway',
+});
+
+const splineMono = Spline_Sans_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '600'],
+  variable: '--font-spline-mono',
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'LuxeFinds | Elegant Accessories',
-    template: '%s | LuxeFinds',
+    default: 'Maison Papillon | Fine Jewelry, Leather, Horology & Eyewear',
+    template: '%s | Maison Papillon',
   },
-  description: 'High-end accessories for the modern aesthetic — jewelry, watches, bags curated by The Luxe Stylist.',
-  metadataBase: new URL('https://luxefinds.example.com'),
+  description: 'Quiet Parisian craftsmanship and architectural restraint. Fine jewelry, sculpted leather goods, and heirloom horology & eyewear for discerning collectors.',
+  metadataBase: new URL('https://maisonpapillon.example.com'),
   openGraph: {
-    title: 'LuxeFinds | Elegant Accessories',
-    description: 'Curated luxury jewelry, watches and bags. Cinematic boutique + AI stylist.',
+    title: 'Maison Papillon | Fine Jewelry, Leather, Horology & Eyewear',
+    description: 'A gallery monograph of fine jewelry, sculpted leather goods, and heirloom horology & eyewear.',
     type: 'website',
     locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LuxeFinds | Elegant Accessories',
-    description: 'Curated luxury — cinematic boutique experience.',
+    title: 'Maison Papillon',
+    description: 'Quiet Parisian craftsmanship. Fine jewelry, sculpted leather, heirloom horology & eyewear.',
   },
   robots: { index: true, follow: true },
 };
@@ -47,7 +62,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={alegreya.variable}>
+    <html lang="en" className={`${playfair.variable} ${raleway.variable} ${splineMono.variable}`}>
       <body className="font-body antialiased min-h-screen bg-background text-foreground">
         <ErrorBoundary>
           <AuthProvider>
