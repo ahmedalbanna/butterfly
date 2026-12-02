@@ -131,6 +131,7 @@ export default function ShowcasePage() {
                     <Image src={imageUri} alt="Uploaded look" fill className="object-cover" unoptimized />
                     <button
                       onClick={() => setImageUri(null)}
+                      aria-label="Remove uploaded image"
                       className="absolute top-2 right-2 bg-background/95 border border-border px-3 py-1 font-mono text-[10px] tracking-[0.08em] uppercase hover:text-accent transition-colors duration-state"
                     >
                       Remove
