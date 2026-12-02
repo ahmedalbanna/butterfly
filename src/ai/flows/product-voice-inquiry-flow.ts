@@ -3,15 +3,13 @@
 /**
  * @fileOverview AI flow for generating a voice inquiry response for a product.
  *
- * - productVoiceInquiry - A function that generates a luxurious voice message from a personal stylist.
+ * - productVoiceInquiry - A function that generates a voice message from a personal stylist.
  * - ProductVoiceInquiryInput - The input type containing product name and details.
  * - ProductVoiceInquiryOutput - The return type containing the audio data URI.
  */
 
-import { ai, assertGenkitConfigured } from '@/ai/genkit';
-import { z } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
-import wav from 'wav';
+import { z } from 'zod';
+import { assertAIConfigured, getOpenAIClient } from '@/ai/genkit';
 
 const ProductVoiceInquiryInputSchema = z.object({
   productName: z.string().describe('The name of the product.'),
@@ -27,72 +25,31 @@ const ProductVoiceInquiryOutputSchema = z.object({
 export type ProductVoiceInquiryOutput = z.infer<typeof ProductVoiceInquiryOutputSchema>;
 
 export async function productVoiceInquiry(input: ProductVoiceInquiryInput): Promise<ProductVoiceInquiryOutput> {
-  return productVoiceInquiryFlow(input);
-}
-
-const productVoiceInquiryFlow = ai.defineFlow(
-  {
-    name: 'productVoiceInquiryFlow',
-    inputSchema: ProductVoiceInquiryInputSchema,
-    outputSchema: ProductVoiceInquiryOutputSchema,
-  },
-  async (input) => {
-    assertGenkitConfigured();
-    const promptText = `Speaker1: Thank you for your interest in ${input.productName}. This piece is crafted from ${input.productMaterials}. I can speak to its proportions, how it sits, and what it pairs with from the Maison Papillon collection. Which detail would you like to examine first?`;
-
-    const { media } = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash-preview-tts'),
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
-          },
-        },
-      },
-      prompt: promptText,
-    });
-
-    if (!media || !media.url) {
-      throw new Error('Failed to generate audio media.');
-    }
-
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-
-    const wavBase64 = await toWav(audioBuffer);
-
-    return {
-      audioUri: 'data:audio/wav;base64,' + wavBase64,
-    };
+  const parsed = ProductVoiceInquiryInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'Invalid input');
   }
-);
 
-async function toWav(
-  pcmData: Buffer,
-  channels = 1,
-  rate = 24000,
-  sampleWidth = 2
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels,
-      sampleRate: rate,
-      bitDepth: sampleWidth * 8,
-    });
+  assertAIConfigured();
 
-    let bufs: Buffer[] = [];
-    writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
+  const ttsModel = process.env.OPENAI_TTS_MODEL;
+  if (!ttsModel) {
+    throw new Error('AI voice is not configured: missing OPENAI_TTS_MODEL for this provider.');
+  }
 
-    writer.write(pcmData);
-    writer.end();
+  const client = getOpenAIClient();
+  const voice = process.env.OPENAI_TTS_VOICE || 'alloy';
+  const promptText = `Thank you for your interest in ${parsed.data.productName}. This piece is crafted from ${parsed.data.productMaterials}. I can speak to its proportions, how it sits, and what it pairs with from the Maison Papillon collection. Which detail would you like to examine first?`;
+
+  const response = await client.audio.speech.create({
+    model: ttsModel,
+    voice: voice as any,
+    input: promptText,
+    response_format: 'mp3',
   });
+
+  const buffer = Buffer.from(await response.arrayBuffer());
+  return {
+    audioUri: `data:audio/mpeg;base64,${buffer.toString('base64')}`,
+  };
 }

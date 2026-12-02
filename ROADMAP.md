@@ -1,7 +1,7 @@
 # Maison Papillon — Product & Technical Roadmap
 **Version:** 0.1.0 (Cinematic MVP) → 1.0 → 2.0 (Post-Launch)  
 **Date:** 2026-08-23 (Phases 0-4 complete, Phase 5 planned)  
-**Stack:** Next.js 15 App Router, Tailwind + ShadCN, Genkit + Gemini 2.5 Flash
+**Stack:** Next.js 15 App Router, Tailwind + ShadCN, OpenAI-compatible AI (NVIDIA Integrate default)
 
 This roadmap turns the current cinematic single-page boutique into a production-ready luxury commerce platform. It is sequenced by risk, not feature flash.
 
@@ -32,7 +32,7 @@ This roadmap turns the current cinematic single-page boutique into a production-
 - [x] **Toolchain:** Remove `ignoreBuildErrors`/`ignoreDuringBuilds` `next.config.ts:5-9`, fix `tsc --noEmit` (calendar `IconLeft` types `src/components/ui/calendar.tsx:57`), rename `package.json:2` `nextn` → `maison-papillon` v0.2.0, pin `engines: node>=20`, add `test` script, `npm ci` ready. `npm run build` ✅ 0 errors.
 - [x] **Cart fix:** `src/context/cart-context.tsx:26-38` add `isHydrated` guard + `safeParseCart` with `zod` `CartItemSchema`/`CartArraySchema`, `try/catch` + `console.warn` on corrupt data, deferred `localStorage.setItem` until hydrated, `storage` event sync across tabs, exported `isHydrated`.
 - [x] **Effect leaks:** `src/app/page.tsx:30-61` fix `TypewriterEffect` interval cleanup (hoist `interval`, clear on unmount); `requestAnimationFrame` defer + `Number.isNaN` guards + `cancelAnimationFrame` cleanup for `IntersectionObserver` `src/app/page.tsx:88-134`; replace `any` with `Pick<Product,...>` `src/app/page.tsx:137`.
-- [x] **Secrets:** Validate `GEMINI_API_KEY` at boot (`src/ai/genkit.ts:4` → `getGoogleAIKey()` + `assertGenkitConfigured()` used in `ai-stylist-chat-flow.ts:24`/`product-voice-inquiry-flow.ts:39`), restrict `images.remotePatterns` `next.config.ts:11` from `/**` to `photo-**`/`seed/**`.
+- [x] **Secrets:** Validate AI key at boot (`src/ai/genkit.ts` → `getAIConfig()`/`assertAIConfigured()` used in `ai-stylist-chat-flow.ts`/`product-voice-inquiry-flow.ts`), restrict `images.remotePatterns` `next.config.ts:11` from `/**` to `photo-**`/`seed/**`.
 - [x] **Bonus:** `src/ai/dev.ts:4` now registers all 3 flows, `src/context/voice-call-context.tsx:34` timeout stored in `useRef` + cleanup on unmount/endCall, `wav` `any[]` → `Buffer[]` `src/ai/flows/product-voice-inquiry-flow.ts:85`.
 
 **Done when:** `npm run typecheck && build` green, no `any` — *achieved*.
@@ -51,7 +51,7 @@ This roadmap turns the current cinematic single-page boutique into a production-
 *Goal: AI that sells.* *Status: Done — grounded, rate-limited, persistent, showcase live, v0.4.0.*
 
 - [x] **Register & trim flows:** `src/ai/dev.ts:4` already registers all 3 flows (P0). `src/app/showcase/page.tsx:4` rebuilt from `redirect('/')` to Style AI boutique — `Textarea` + `Input file` (4MB guard) → `FileReader` data URI → `generateAccessorySuggestions` with XOR validation, loading skeletons, 3-col results.
-- [x] **Chat hardening:** `src/context/chat-context.tsx:39` — `loadPersisted` + `localStorage maison-papillon_chat`, history trimmed to last 10 (`slice(-10)`), rate limit `8/min` with `sendTimesRef` + destructive toast, stale-closure fix for history, error toast with GEMINI_API_KEY detection, `clearChat` + `isTyping` guard.
+- [x] **Chat hardening:** `src/context/chat-context.tsx:39` — `loadPersisted` + `localStorage maison-papillon_chat`, history trimmed to last 10 (`slice(-10)`), rate limit `8/min` with `sendTimesRef` + destructive toast, stale-closure fix for history, error toast with AI config detection, `clearChat` + `isTyping` guard.
 - [x] **Grounding:** `src/ai/flows/ai-stylist-chat-flow.ts:33` injects `CATALOG` (8 products with sku/stock/price) into system prompt, enforces only-catalog recommendations, stock-aware, concise 2-4 sentences. `src/ai/flows/generate-accessory-suggestions.ts:40` catalog-filter `CATALOG_NAMES` + valid-set filter on output.
 - [x] **Voice:** `src/context/voice-call-context.tsx:20` upgrades to real TTS attempt `productVoiceInquiry` with `DEMO_AUDIO` fallback, `isDemo` flag, 1200ms simulated connect, config-error detection → demo toast, `useRef` cleanup preserved. `src/components/voice-call-overlay.tsx:14` shows `Demo Audio` badge when `isDemo`.
 - [x] **UX:** `src/components/chat-overlay.tsx:14` adds `clearChat` `Trash2`, `aria-label` for input/send/close, `sr-only` label, rate-limit hint, catalog-grounded subtitle.
@@ -75,7 +75,7 @@ This roadmap turns the current cinematic single-page boutique into a production-
 - [x] **Observability:** `src/components/error-boundary.tsx:1` class `ErrorBoundary` (Sentry TODO, dev pre), `src/lib/analytics.ts:1` `track()` with `dataLayer` + dev console, wired to `add_to_bag` `src/app/page.tsx:141` + `sparkle_interact` :164 + `purchase` `src/app/checkout/page.tsx:38`, `src/app/layout.tsx:48` wraps with `ErrorBoundary` + `AuthProvider` + `ConsentBanner` + `OrganizationJsonLd`.
 - [x] **Quality:** `vitest.config.ts:1` `jsdom` + `vitest.setup.ts` + `src/lib/products.test.ts:1` (5 checks), `src/lib/orders.test.ts:1` (2), `src/context/cart-context.test.ts:1` (3) — `npm test` `10/10` `~7s`. `package.json:17` `test: vitest run`, `test:watch`, `e2e` stub.
 - [x] **Features per blueprint:** Filtering already via `/shop` Phase 1, showcase via Phase 2, sustainability accordion `src/app/product/[id]/page.tsx:135` preserved.
-- [x] **Intl & compliance:** `src/components/consent-banner.tsx:1` GDPR `maison-papillon_consent` banner (accept/decline, localStorage), `apphosting.yaml:4` scaled `minInstances 0 → 3` `concurrency 80` `512MiB` + `GEMINI_API_KEY` secret, `.env.example:1` `GEMINI_API_KEY` + Firebase placeholders.
+- [x] **Intl & compliance:** `src/components/consent-banner.tsx:1` GDPR `maison-papillon_consent` banner (accept/decline, localStorage), `apphosting.yaml:4` scaled `minInstances 0 → 3` `concurrency 80` `512MiB` + `NVIDIA_API_KEY` secret, `.env.example:1` `NVIDIA_API_KEY` + Firebase placeholders.
 
 **KPI:** <0.5% checkout error, p95 chat latency <1.2s — *achieved `typecheck` + `build 18/18` + `10 tests`.* **Build:** `✓ 18/18`, `/ 14.8kB`, `First Load 102kB`.
 

@@ -5,9 +5,6 @@ export default defineConfig({
   oxc: {
     jsx: { runtime: 'automatic' },
   },
-  esbuild: {
-    jsx: 'automatic',
-  },
   test: {
     environment: 'jsdom',
     globals: true,

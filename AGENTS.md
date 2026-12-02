@@ -20,19 +20,19 @@ Maison Papillon is a **Cinematic Single-Page Experience** (`src/app/page.tsx`) p
 - `src/lib/analytics.ts` — `track(event, props)` (`dataLayer` + console), hooks: `add_to_bag`/`sparkle_interact` on home, `purchase` on checkout.
 - `src/lib/cart-schema.ts` — extracted for Vitest (avoids JSX `preserve`).
 
-## 🧠 AI Integration (Genkit)
+## 🧠 AI Integration (OpenAI-Compatible)
 
 Location `src/ai/flows/`:
 
 - **Persona:** "The Private Stylist" — informed, poised, concrete private-salon archivist. Names exact materials, proportions, craft. Never generic filler. Concise 2–4 sentences, catalog-grounded, never invent.
 - **Grounded citations:** Every recommendation cites exact catalog reference (`MP-JWL-014`), material tag, and price, paired with a direct verb action (`Pair in Look`, `Inspect Piece`).
-- **Model:** `googleai/gemini-2.5-flash` `src/ai/genkit.ts` (`getGoogleAIKey` reads `GEMINI_API_KEY`/`GOOGLE_API_KEY`/`GOOGLE_GENAI_API_KEY`, `assertGenkitConfigured` throws user-visible error).
+- **Provider:** OpenAI-compatible chat completions via `src/ai/genkit.ts` (OpenAI SDK). Default base URL `https://integrate.api.nvidia.com/v1`; key `NVIDIA_API_KEY` or `OPENAI_API_KEY`; model `OPENAI_MODEL` (default `meta/llama-3.3-70b-instruct`). `assertAIConfigured()` throws a user-visible error when no key is set.
 - **Flows:**
-  - `ai-stylist-chat-flow.ts` — injects `CATALOG` (name/SKU/category/price/materials/stock) into `system`, `history` trimmed.
-  - `generate-accessory-suggestions.ts` — `CATALOG_NAMES` constrained, XOR `imageUri` vs `styleDescription`, valid-set filter, `assertGenkitConfigured`.
-  - `product-voice-inquiry-flow.ts` — `gemini-2.5-flash-preview-tts` `Algenib` + `wav` → `Buffer[]` base64 `audioUri`.
+  - `ai-stylist-chat-flow.ts` — injects `CATALOG` (name/SKU/category/price/materials/stock) into system prompt, trims history to last 10.
+  - `generate-accessory-suggestions.ts` — `CATALOG_NAMES` constrained, XOR `imageUri` vs `styleDescription`, valid-set filter, JSON-parsed suggestions.
+  - `product-voice-inquiry-flow.ts` — optional TTS via `OPENAI_TTS_MODEL`/`OPENAI_TTS_VOICE` on `/v1/audio/speech`; without TTS config, voice context falls back to demo audio.
 
-**Registration:** `src/ai/dev.ts` imports all 3. Missing `GEMINI_API_KEY` → chat toast `Stylist unavailable`, voice demo fallback.
+**Registration:** `src/ai/dev.ts` imports all 3. Missing AI key → chat toast `Stylist unavailable`, voice demo fallback.
 
 ## 🎨 UI/UX Guidelines
 
@@ -63,4 +63,4 @@ Location `src/ai/flows/`:
 - **Client Components:** Interaction-heavy `'use client'` (`page.tsx`, overlays, contexts, `checkout`).
 - **Frugality:** Concise luxury aesthetic; avoid gratuitous deps.
 - **Testing:** `vitest.config.ts` (`jsdom`, `globals`) + `vitest.setup.ts`; `npm test` covers lib/schema tests.
-- **Deploy:** `apphosting.yaml` + `GEMINI_API_KEY` secret; `.env.example` for local.
+- **Deploy:** `apphosting.yaml` + `NVIDIA_API_KEY` secret; `.env.example` for local.

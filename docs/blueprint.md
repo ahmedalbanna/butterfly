@@ -13,7 +13,7 @@
 | **Product Detail** | Inspect a piece | `src/app/product/[id]/page.tsx` gallery, SKU/materials/care accordion, SSG | ✅ |
 | **Private Stylist Chat** | Catalog-grounded guidance | `src/ai/flows/ai-stylist-chat-flow.ts` CATALOG injected, grounded citations; `ChatProvider` rate-limit 8/min, persisted | ✅ |
 | **Style Atelier** | Look/occasion curation | `src/app/showcase/page.tsx` + `generate-accessory-suggestions.ts`, catalog-constrained | ✅ |
-| **Voice Consultation** | Spoken product inquiry | `product-voice-inquiry-flow.ts` Gemini TTS + demo fallback; `VoiceCallOverlay` | ✅ |
+| **Voice Consultation** | Spoken product inquiry | `product-voice-inquiry-flow.ts` optional OpenAI-compatible TTS + demo fallback; `VoiceCallOverlay` | ✅ |
 | **Selection & Checkout** | Purchase path | `CartProvider` persisted, validated checkout, local `Order` record | ✅ |
 
 ## Design System
@@ -28,10 +28,10 @@
 
 - Catalog is injected into stylist prompts; no invented products/prices.
 - Recommendations cite exact SKU, material, price, and a direct action (`Pair in Look`, `Inspect Piece`).
-- Missing `GEMINI_API_KEY` degrades to user-visible unavailable/demo states.
+- Missing AI key (`NVIDIA_API_KEY`/`OPENAI_API_KEY`) degrades to user-visible unavailable/demo states.
 
 ## Compliance & Ops
 
 - `ConsentBanner` stores `maison-papillon_consent`.
-- `apphosting.yaml` defines runtime/scaling; secret `GEMINI_API_KEY`.
+- `apphosting.yaml` defines runtime/scaling; secret `NVIDIA_API_KEY`.
 - No binary assets; remote placeholder images only.

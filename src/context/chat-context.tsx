@@ -120,10 +120,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setMessages(prev => [...prev, modelMessage]);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Unable to reach stylist. Please try again.";
-      const isConfigError = message.includes('GEMINI_API_KEY') || message.includes('not configured');
+      const isConfigError = message.includes('NVIDIA_API_KEY') || message.includes('OPENAI_API_KEY') || message.includes('not configured');
       toast({
         title: isConfigError ? "Stylist unavailable" : "Message not sent",
-        description: isConfigError ? "AI is not configured. Please add GEMINI_API_KEY." : message,
+        description: isConfigError ? "AI is not configured. Please add NVIDIA_API_KEY or OPENAI_API_KEY." : message,
         variant: "destructive",
       });
       console.error("Chat error:", error);

@@ -141,7 +141,7 @@ export function ChatOverlay() {
             </Button>
           </div>
           <p className="font-mono text-[10px] tracking-[0.03em] text-muted-foreground mt-3">
-            8 messages per minute · catalog-grounded · requires GEMINI_API_KEY
+            8 messages per minute · catalog-grounded · requires NVIDIA_API_KEY or OPENAI_API_KEY
           </p>
         </div>
       </div>

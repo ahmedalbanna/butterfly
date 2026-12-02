@@ -150,7 +150,7 @@ export default function ShowcasePage() {
               </Button>
 
               <p className="font-mono text-[10px] tracking-[0.03em] text-muted-foreground leading-relaxed">
-                Suggestions are grounded in the Maison Papillon catalog. AI guidance requires GEMINI_API_KEY.
+                Suggestions are grounded in the Maison Papillon catalog. AI guidance requires NVIDIA_API_KEY or OPENAI_API_KEY.
               </p>
             </div>
           </section>

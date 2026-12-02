@@ -11,8 +11,8 @@
  *   providing a list of suggested accessories.
  */
 
-import {ai, assertGenkitConfigured} from '@/ai/genkit';
-import {z} from 'genkit';
+import { z } from 'zod';
+import { assertAIConfigured, getAIModel, getOpenAIClient } from '@/ai/genkit';
 import { PRODUCTS } from '@/lib/products';
 
 const GenerateAccessorySuggestionsInputSchema = z.object({
@@ -25,7 +25,7 @@ const GenerateAccessorySuggestionsInputSchema = z.object({
   styleDescription: z
     .string()
     .optional()
-    .describe('A text description of the user\'s style.'),
+    .describe("A text description of the user's style."),
 }).refine(data => !!data.imageUri !== !!data.styleDescription, {
   message: 'Either imageUri or styleDescription must be provided, but not both.',
 });
@@ -38,45 +38,76 @@ const GenerateAccessorySuggestionsOutputSchema = z.object({
 
 export type GenerateAccessorySuggestionsOutput = z.infer<typeof GenerateAccessorySuggestionsOutputSchema>;
 
+const CATALOG_NAMES = PRODUCTS.map(
+  (p) => `${p.name} [${p.sku}] (${p.category}, $${p.price.toLocaleString()})`
+).join('; ');
+
+function parseSuggestions(text: string): string[] {
+  try {
+    const parsed = JSON.parse(text) as { suggestions?: unknown };
+    if (Array.isArray(parsed.suggestions)) {
+      return parsed.suggestions.filter((s): s is string => typeof s === 'string');
+    }
+  } catch {
+    // fall through to line extraction
+  }
+
+  const matches = text.match(/"([^"]+)"/g) ?? [];
+  return matches.map((m) => m.slice(1, -1));
+}
+
 export async function generateAccessorySuggestions(
   input: GenerateAccessorySuggestionsInput
 ): Promise<GenerateAccessorySuggestionsOutput> {
-  return generateAccessorySuggestionsFlow(input);
-}
-
-const CATALOG_NAMES = PRODUCTS.map(p => `${p.name} [${p.sku}] (${p.category}, $${p.price.toLocaleString()})`).join('; ');
-
-const prompt = ai.definePrompt({
-  name: 'generateAccessorySuggestionsPrompt',
-  input: {schema: GenerateAccessorySuggestionsInputSchema},
-  output: {schema: GenerateAccessorySuggestionsOutputSchema},
-  prompt: `You are the private stylist at Maison Papillon. Suggest 3-5 pieces ONLY from this catalog: ${CATALOG_NAMES}.
-
-  Respond with exact product names from the catalog that complement the look. Name concrete materials and proportions in your reasoning, never generic filler.
-
-  {% if imageUri %}
-  Outfit Image: {{media url=imageUri}}
-  {% else %}
-  Style Description: {{{styleDescription}}}
-  {% endif %}
-
-  Return ONLY product names that exist in the catalog. Example: ["Éclat Diamond Pendant", "Filament Gold Band"]
-  `,
-});
-
-const generateAccessorySuggestionsFlow = ai.defineFlow(
-  {
-    name: 'generateAccessorySuggestionsFlow',
-    inputSchema: GenerateAccessorySuggestionsInputSchema,
-    outputSchema: GenerateAccessorySuggestionsOutputSchema,
-  },
-  async input => {
-    assertGenkitConfigured();
-    const {output} = await prompt(input);
-    if (!output) throw new Error('No suggestions generated');
-    // Filter to valid catalog names only
-    const valid = new Set(PRODUCTS.map(p => p.name));
-    const filtered = output.suggestions.filter(s => valid.has(s));
-    return { suggestions: filtered.length ? filtered : output.suggestions.slice(0, 3) };
+  const parsed = GenerateAccessorySuggestionsInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || 'Invalid input');
   }
-);
+
+  assertAIConfigured();
+  const client = getOpenAIClient();
+
+  const userContent: Array<
+    | { type: 'text'; text: string }
+    | { type: 'image_url'; image_url: { url: string } }
+  > = [];
+
+  if (parsed.data.imageUri) {
+    userContent.push({
+      type: 'text',
+      text: 'Suggest 3-5 pieces from the catalog that complement this outfit. Return JSON only.',
+    });
+    userContent.push({ type: 'image_url', image_url: { url: parsed.data.imageUri } });
+  } else {
+    userContent.push({
+      type: 'text',
+      text: `Style description: ${parsed.data.styleDescription}\n\nSuggest 3-5 pieces from the catalog that complement this look. Return JSON only.`,
+    });
+  }
+
+  const completion = await client.chat.completions.create({
+    model: getAIModel(),
+    temperature: 0.4,
+    messages: [
+      {
+        role: 'system',
+        content: `You are the private stylist at Maison Papillon. Suggest 3-5 pieces ONLY from this catalog: ${CATALOG_NAMES}.
+
+Respond with exact product names from the catalog that complement the look. Name concrete materials and proportions in your reasoning, never generic filler.
+Return ONLY valid JSON in this shape: {"suggestions":["Product Name","Product Name"]}. No prose.`,
+      },
+      { role: 'user', content: userContent },
+    ],
+  });
+
+  const text = completion.choices[0]?.message?.content?.trim() || '{"suggestions":[]}';
+  const suggestions = parseSuggestions(text);
+
+  const valid = new Set(PRODUCTS.map((p) => p.name));
+  const filtered = suggestions.filter((s) => valid.has(s));
+  if (filtered.length > 0) return { suggestions: filtered.slice(0, 5) };
+
+  // Fallback: return top in-stock catalog picks rather than invalid model output
+  const fallback = PRODUCTS.filter((p) => p.stock > 0).slice(0, 3).map((p) => p.name);
+  return { suggestions: fallback };
+}

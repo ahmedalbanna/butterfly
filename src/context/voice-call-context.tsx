@@ -77,7 +77,7 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
         }
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
-        const isConfig = msg.includes('GEMINI_API_KEY') || msg.includes('not configured');
+        const isConfig = msg.includes('NVIDIA_API_KEY') || msg.includes('OPENAI_API_KEY') || msg.includes('not configured');
         if (isConfig) {
           fallbackToDemo("AI voice not configured – playing demo audio.");
         } else {

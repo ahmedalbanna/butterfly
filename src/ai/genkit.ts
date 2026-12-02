@@ -1,23 +1,39 @@
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
+import OpenAI from 'openai';
 
-function getGoogleAIKey(): string | undefined {
-  return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENAI_API_KEY;
+const DEFAULT_BASE_URL = 'https://integrate.api.nvidia.com/v1';
+const DEFAULT_MODEL = 'meta/llama-3.3-70b-instruct';
+
+function getApiKey(): string | undefined {
+  return process.env.NVIDIA_API_KEY || process.env.OPENAI_API_KEY;
 }
 
-const apiKey = getGoogleAIKey();
-
-if (!apiKey && process.env.NODE_ENV === 'production') {
-  console.warn('[Genkit] GEMINI_API_KEY / GOOGLE_API_KEY is not set. AI calls will fail at runtime. Set GEMINI_API_KEY in apphosting.yaml or .env.');
+export function getAIModel(): string {
+  return process.env.OPENAI_MODEL || DEFAULT_MODEL;
 }
 
-export const ai = genkit({
-  plugins: [googleAI(apiKey ? { apiKey } : undefined)],
-  model: 'googleai/gemini-2.5-flash',
-});
+export function getAIBaseURL(): string {
+  return process.env.OPENAI_BASE_URL || DEFAULT_BASE_URL;
+}
 
-export function assertGenkitConfigured() {
-  if (!getGoogleAIKey()) {
-    throw new Error('AI is not configured: missing GEMINI_API_KEY. Please set GEMINI_API_KEY.');
+let _client: OpenAI | null = null;
+
+export function getOpenAIClient(): OpenAI {
+  if (_client) return _client;
+  const apiKey = getApiKey();
+  _client = new OpenAI({
+    apiKey: apiKey || 'not-configured',
+    baseURL: getAIBaseURL(),
+  });
+  return _client;
+}
+
+export function assertAIConfigured(): void {
+  if (!getApiKey()) {
+    throw new Error('AI is not configured: missing NVIDIA_API_KEY (or OPENAI_API_KEY).');
   }
+}
+
+/** @deprecated use assertAIConfigured */
+export function assertGenkitConfigured(): void {
+  assertAIConfigured();
 }

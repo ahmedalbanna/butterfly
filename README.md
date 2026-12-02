@@ -1,6 +1,6 @@
 # Maison Papillon
 
-A cinematic luxury boutique built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Genkit**.
+A cinematic luxury boutique built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS**, and an OpenAI-compatible AI backend.
 
 Maison Papillon presents fine jewelry, sculpted leather goods, and heirloom horology & eyewear through an editorial, gallery-monograph interface: alabaster surfaces, deep espresso typography, burnished gold accents, and grounded AI styling guidance.
 
@@ -24,7 +24,7 @@ Maison Papillon presents fine jewelry, sculpted leather goods, and heirloom horo
 
 - Next.js 15 / React 19 / TypeScript
 - Tailwind CSS + shadcn/ui primitives
-- Genkit + Google GenAI (Gemini) for stylist flows
+- OpenAI-compatible AI (NVIDIA Integrate by default) for stylist flows
 - Zod + React Hook Form for validation
 - Vitest + Testing Library for unit tests
 
@@ -32,7 +32,7 @@ Maison Papillon presents fine jewelry, sculpted leather goods, and heirloom horo
 
 ```bash
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY for live AI
+cp .env.example .env.local   # add NVIDIA_API_KEY (or OPENAI_API_KEY) for live AI
 npm run dev                  # http://localhost:9002
 ```
 
@@ -47,6 +47,6 @@ npm run build
 
 ## Notes
 
-- AI features require `GEMINI_API_KEY` (or `GOOGLE_API_KEY`/`GOOGLE_GENAI_API_KEY`).
-- Without a key, chat/voice degrade gracefully with user-visible fallback behavior.
+- AI features require `NVIDIA_API_KEY` (or `OPENAI_API_KEY`), with optional `OPENAI_BASE_URL`/`OPENAI_MODEL`.
+- Without a key, chat/voice degrade gracefully with user-visible fallback behavior. Voice TTS is optional via `OPENAI_TTS_MODEL`.
 - Product images use remote placeholders (`images.unsplash.com`, `picsum.photos`). No binary assets committed.
