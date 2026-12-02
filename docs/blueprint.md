@@ -14,7 +14,8 @@
 | **Private Stylist Chat** | Catalog-grounded guidance | `src/ai/flows/ai-stylist-chat-flow.ts` CATALOG injected, grounded citations; `ChatProvider` rate-limit 8/min, persisted | ✅ |
 | **Style Atelier** | Look/occasion curation | `src/app/showcase/page.tsx` + `generate-accessory-suggestions.ts`, catalog-constrained | ✅ |
 | **Voice Consultation** | Spoken product inquiry | `product-voice-inquiry-flow.ts` optional OpenAI-compatible TTS + demo fallback; `VoiceCallOverlay` | ✅ |
-| **Selection & Checkout** | Purchase path | `CartProvider` persisted, validated checkout, local `Order` record | ✅ |
+| **Selection & Checkout** | Purchase path | `CartProvider` persisted, validated checkout, optional delivery map picker with Nominatim reverse geocode, local `Order` record | ✅ |
+| **Visit the Maison** | Boutique location | Home section `src/app/page.tsx` + `src/components/map` Leaflet/OSM, Sanaa pin from `src/lib/boutique.ts` | ✅ |
 
 ## Design System
 
@@ -29,6 +30,12 @@
 - Catalog is injected into stylist prompts; no invented products/prices.
 - Recommendations cite exact SKU, material, price, and a direct action (`Pair in Look`, `Inspect Piece`).
 - Missing AI key (`NVIDIA_API_KEY`/`OPENAI_API_KEY`) degrades to user-visible unavailable/demo states.
+
+
+## Maps
+
+- Leaflet + React-Leaflet render OpenStreetMap tiles (`src/components/map`), loaded client-only (`dynamic`, `ssr: false`).
+- Boutique pin: `src/lib/boutique.ts` (Sanaa atelier, best-effort coordinates). Checkout delivery picker: click-to-pin + Nominatim reverse geocode (`src/lib/geocode.ts`); no API key, best-effort external service; manual address entry always valid.
 
 ## Compliance & Ops
 
