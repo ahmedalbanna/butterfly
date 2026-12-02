@@ -149,24 +149,24 @@ export default function CheckoutPage() {
                     <h2 className="editorial-eyebrow text-primary pb-4 border-b border-border">Contact &amp; Delivery</h2>
                     <div className="grid gap-5">
                       <FormField control={form.control} name="email" render={({ field }) => (
-                        <FormItem><FormLabel className={labelClass}>Email</FormLabel><FormControl><Input placeholder="you@example.com" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Email</FormLabel><FormControl><Input type="email" autoComplete="email" placeholder="you@example.com" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="fullName" render={({ field }) => (
-                        <FormItem><FormLabel className={labelClass}>Full Name</FormLabel><FormControl><Input placeholder="Alexandra Moreau" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Full Name</FormLabel><FormControl><Input autoComplete="name" placeholder="Alexandra Moreau" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="address" render={({ field }) => (
-                        <FormItem><FormLabel className={labelClass}>Address</FormLabel><FormControl><Input placeholder="12 Rue du Faubourg" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Address</FormLabel><FormControl><Input autoComplete="address-line1" placeholder="12 Rue du Faubourg" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <div className="grid grid-cols-2 gap-4">
                         <FormField control={form.control} name="city" render={({ field }) => (
-                          <FormItem><FormLabel className={labelClass}>City</FormLabel><FormControl><Input placeholder="Paris" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>City</FormLabel><FormControl><Input autoComplete="address-level2" placeholder="Paris" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="postalCode" render={({ field }) => (
-                          <FormItem><FormLabel className={labelClass}>Postal Code</FormLabel><FormControl><Input placeholder="75008" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>Postal Code</FormLabel><FormControl><Input autoComplete="postal-code" placeholder="75008" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                       </div>
                       <FormField control={form.control} name="country" render={({ field }) => (
-                        <FormItem><FormLabel className={labelClass}>Country</FormLabel><FormControl><Input placeholder="France" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Country</FormLabel><FormControl><Input autoComplete="country-name" placeholder="France" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                     </div>
                   </div>
@@ -175,14 +175,14 @@ export default function CheckoutPage() {
                     <h2 className="editorial-eyebrow text-primary pb-4 border-b border-border">Payment</h2>
                     <div className="grid gap-5">
                       <FormField control={form.control} name="cardNumber" render={({ field }) => (
-                        <FormItem><FormLabel className={labelClass}>Card Number</FormLabel><FormControl><Input placeholder="4242424242424242" maxLength={16} className={`${fieldClass} font-mono tracking-[0.05em]`} {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel className={labelClass}>Card Number</FormLabel><FormControl><Input autoComplete="cc-number" inputMode="numeric" placeholder="4242424242424242" maxLength={16} className={`${fieldClass} font-mono tracking-[0.05em]`} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <div className="grid grid-cols-2 gap-4">
                         <FormField control={form.control} name="expiry" render={({ field }) => (
-                          <FormItem><FormLabel className={labelClass}>Expiry (MM/YY)</FormLabel><FormControl><Input placeholder="12/28" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>Expiry (MM/YY)</FormLabel><FormControl><Input autoComplete="cc-exp" inputMode="numeric" placeholder="12/28" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                         <FormField control={form.control} name="cvc" render={({ field }) => (
-                          <FormItem><FormLabel className={labelClass}>CVC</FormLabel><FormControl><Input placeholder="123" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
+                          <FormItem><FormLabel className={labelClass}>CVC</FormLabel><FormControl><Input autoComplete="cc-csc" inputMode="numeric" placeholder="123" className={`${fieldClass} font-mono`} {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
                       </div>
                       <p className="font-mono text-[10px] tracking-[0.05em] text-muted-foreground flex items-center gap-2 uppercase">
