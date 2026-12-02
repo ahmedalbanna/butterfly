@@ -66,7 +66,8 @@ export default function ProductPage() {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.image
+      image: product.image,
+      sku: product.sku,
     });
     track('add_to_bag', { productId: product.id, price: product.price, sku: product.sku, source: 'product' });
 

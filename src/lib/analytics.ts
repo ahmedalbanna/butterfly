@@ -13,16 +13,32 @@ type EventName =
 
 type EventProps = Record<string, string | number | boolean | undefined>;
 
+const CONSENT_KEY = 'maison-papillon_consent';
+
+function hasAnalyticsConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(CONSENT_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { analytics?: boolean };
+    return parsed.analytics === true;
+  } catch {
+    return false;
+  }
+}
+
 export function track(event: EventName, props?: EventProps) {
-  // Console in dev, ready to swap with GA4 / Mixpanel / Firebase Analytics
   if (process.env.NODE_ENV !== 'production') {
     console.debug('[analytics]', event, props);
   }
+  if (!hasAnalyticsConsent()) return;
   try {
-    // Example: window.gtag?.('event', event, props)
-    // firebase analytics: logEvent(analytics, event, props)
-    if (typeof window !== 'undefined' && (window as unknown as { dataLayer?: unknown[] }).dataLayer) {
-      (window as unknown as { dataLayer: unknown[] }).dataLayer.push({ event, ...props });
+    if (typeof window !== 'undefined') {
+      // dataLayer is a GTM global injected by tag managers
+      const win = window as unknown as { dataLayer?: unknown[] };
+      if (Array.isArray(win.dataLayer)) {
+        win.dataLayer.push({ event, ...props });
+      }
     }
   } catch {}
 }

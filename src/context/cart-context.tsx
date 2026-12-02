@@ -3,6 +3,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItemSchema, CartArraySchema, type CartItem } from '@/lib/cart-schema';
+import { PRODUCTS } from '@/lib/products';
 export { CartItemSchema, type CartItem } from '@/lib/cart-schema';
 
 const STORAGE_KEY = 'maison-papillon_cart';
@@ -69,10 +70,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToCart = (item: Omit<CartItem, 'quantity'>) => {
+    const stock = PRODUCTS.find(p => p.id === item.id)?.stock ?? Infinity;
+    if (stock < 1) return;
     setCart(prev => {
       const existing = prev.find(i => i.id === item.id);
       if (existing) {
-        return prev.map(i => i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i);
+        const nextQty = Math.min(existing.quantity + 1, stock);
+        if (nextQty === existing.quantity) return prev;
+        return prev.map(i => i.id === item.id ? { ...i, quantity: nextQty } : i);
       }
       return [...prev, { ...item, quantity: 1 }];
     });
@@ -84,7 +89,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const updateQuantity = (id: string, quantity: number) => {
     if (quantity < 1) return;
-    setCart(prev => prev.map(i => i.id === id ? { ...i, quantity } : i));
+    const stock = PRODUCTS.find(p => p.id === id)?.stock ?? Infinity;
+    const clamped = Math.min(quantity, stock);
+    setCart(prev => prev.map(i => i.id === id ? { ...i, quantity: clamped } : i));
   };
 
   const clearCart = () => setCart([]);

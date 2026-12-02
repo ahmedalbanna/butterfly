@@ -71,7 +71,11 @@ export default function ShowcasePage() {
     .filter(Boolean) as typeof PRODUCTS;
 
   const handleAdd = (p: typeof PRODUCTS[number]) => {
-    addToCart({ id: p.id, name: p.name, price: p.price, image: p.image });
+    if (p.stock === 0) {
+      toast({ title: "Unavailable", description: `${p.name} is currently unavailable.`, variant: "destructive" });
+      return;
+    }
+    addToCart({ id: p.id, name: p.name, price: p.price, image: p.image, sku: p.sku });
     track('add_to_bag', { productId: p.id, price: p.price, sku: p.sku, source: 'style_atelier' });
     toast({ title: "Added to selection", description: `${p.name} (${p.sku}) added to your selection.` });
   };
@@ -183,6 +187,11 @@ export default function ShowcasePage() {
                         className="object-cover transition-transform duration-reveal ease-reveal group-hover:scale-[1.03]"
                         sizes="(max-width: 640px) 100vw, 33vw"
                       />
+                      {product.stock === 0 && (
+                        <div className="absolute top-3 left-3 bg-background/95 border border-border px-3 py-1">
+                          <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-muted-foreground">Unavailable</span>
+                        </div>
+                      )}
                     </Link>
                     <div className="pt-4 flex flex-col gap-3 flex-1">
                       <div className="space-y-1.5">
@@ -200,9 +209,10 @@ export default function ShowcasePage() {
                           <Button
                             onClick={() => handleAdd(product)}
                             variant="outline"
-                            className="rounded-none border-border hover:bg-primary hover:text-primary-foreground hover:border-primary uppercase text-[10px] tracking-[0.12em] font-semibold h-9 px-3 transition-colors duration-state"
+                            disabled={product.stock === 0}
+                            className="rounded-none border-border hover:bg-primary hover:text-primary-foreground hover:border-primary uppercase text-[10px] tracking-[0.12em] font-semibold h-9 px-3 transition-colors duration-state disabled:opacity-40"
                           >
-                            <ShoppingBag className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> Pair in Look
+                            <ShoppingBag className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" /> {product.stock === 0 ? 'Unavailable' : 'Pair in Look'}
                           </Button>
                           <Link href={`/product/${product.id}`}>
                             <Button variant="ghost" className="rounded-none uppercase text-[10px] tracking-[0.12em] font-semibold h-9 px-3 text-muted-foreground hover:text-accent">

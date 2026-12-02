@@ -6,6 +6,7 @@ import { Navbar } from '@/components/navbar';
 import { useCart } from '@/context/cart-context';
 import { Button } from '@/components/ui/button';
 import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, ShieldCheck } from 'lucide-react';
+import { PRODUCTS } from '@/lib/products';
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, cartTotal, cartCount, isHydrated } = useCart();
@@ -69,6 +70,7 @@ export default function CartPage() {
                         <Link href={`/product/${item.id}`} className="font-headline text-xl md:text-2xl text-primary hover:text-accent transition-colors duration-state leading-snug block truncate">
                           {item.name}
                         </Link>
+                        {item.sku && <p className="font-mono text-[10px] tracking-[0.05em] text-muted-foreground uppercase mt-1">{item.sku}</p>}
                         <p className="font-mono text-xs tabular-nums text-muted-foreground mt-1">${item.price.toLocaleString()}</p>
                       </div>
                       <Button
@@ -94,7 +96,8 @@ export default function CartPage() {
                         <span className="w-10 text-center text-xs font-mono tabular-nums">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          className="p-2.5 hover:bg-surface-container-low transition-colors duration-state"
+                          className="p-2.5 hover:bg-surface-container-low transition-colors duration-state disabled:opacity-30"
+                          disabled={item.quantity >= (PRODUCTS.find(p => p.id === item.id)?.stock ?? Infinity)}
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3 h-3" />

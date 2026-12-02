@@ -66,11 +66,12 @@ const TypewriterEffect = ({ text, delay = 0, speed = 30, active = false }: { tex
 export default function Home() {
   const { cart, addToCart, removeFromCart, updateQuantity, cartTotal, cartCount } = useCart();
   const { startCall } = useVoiceCall();
-  const { openChat } = useChat();
+  const { openChat, sendMessage } = useChat();
   const { toast } = useToast();
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
   const [activeProductIndices, setActiveProductIndices] = useState<Record<number, number>>({});
   const [sparkles, setSparkles] = useState<SparkleEffect[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [isZoomed, setIsZoomed] = useState<Record<string, boolean>>({});
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -138,7 +139,8 @@ export default function Home() {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.image
+      image: product.image,
+      sku: product.sku,
     });
     track('add_to_bag', { productId: product.id, price: product.price, sku: product.sku });
     toast({
@@ -146,12 +148,9 @@ export default function Home() {
       description: `${product.name} (${product.sku}) has been added to your selection.`,
     });
   };
-
   const handleInquiry = (productName: string) => {
-    toast({
-      title: "Inquiry noted",
-      description: `A private stylist will contact you regarding ${productName}.`,
-    });
+    openChat();
+    void sendMessage(`I would like to inquire about ${productName}. Please share its materials, proportions, and how it may be worn.`);
   };
 
   const handleImageInteraction = (e: React.MouseEvent<HTMLDivElement>, productId: string) => {
@@ -205,7 +204,7 @@ export default function Home() {
 
       {/* Floating Cart UI */}
       <div className="fixed top-4 right-4 md:top-8 md:right-12 z-50 flex items-center gap-4">
-        <Sheet>
+        <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
           <SheetTrigger asChild>
             <div className="relative">
               <Button
@@ -250,6 +249,7 @@ export default function Home() {
                         <div className="flex justify-between items-start gap-2">
                           <div className="space-y-1 min-w-0">
                             <h4 className="font-headline text-lg leading-snug text-primary line-clamp-2">{item.name}</h4>
+                            {item.sku && <p className="font-mono text-[10px] tracking-[0.05em] text-muted-foreground uppercase">{item.sku}</p>}
                             <p className="font-mono text-xs text-muted-foreground tabular-nums">${item.price.toLocaleString()}</p>
                           </div>
                           <div className="flex gap-1 shrink-0">
@@ -285,7 +285,8 @@ export default function Home() {
                             <button
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
                               aria-label={`Increase quantity of ${item.name}`}
-                              className="p-2 hover:bg-surface-container-low transition-colors duration-state"
+                              className="p-2 hover:bg-surface-container-low transition-colors duration-state disabled:opacity-30"
+                              disabled={item.quantity >= (PRODUCTS.find(p => p.id === item.id)?.stock ?? Infinity)}
                             >
                               <Plus className="w-3 h-3" aria-hidden="true" />
                             </button>
@@ -312,7 +313,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                <Link href="/checkout" className="block w-full">
+                <Link href="/checkout" className="block w-full" onClick={() => setIsCartOpen(false)}>
                   <Button className="w-full h-12 bg-primary text-primary-foreground rounded-none uppercase tracking-[0.12em] font-semibold hover:bg-accent hover:text-accent-foreground transition-colors duration-state ease-state text-[11px]">
                     Proceed to Checkout <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
@@ -406,9 +407,9 @@ export default function Home() {
 
                     {/* Title */}
                     <div className={cn("transition-content delay-100", isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-6')}>
-                      <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-headline font-normal tracking-[-0.02em] leading-[1.08] text-primary min-h-[1.2em]">
+                      <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-headline font-normal tracking-[-0.02em] leading-[1.08] text-primary min-h-[1.2em]">
                         <TypewriterEffect text={product.name} active={isVisible} speed={45} />
-                      </h1>
+                      </h2>
                     </div>
 
                     {/* Details */}

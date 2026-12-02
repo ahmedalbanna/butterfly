@@ -43,7 +43,7 @@ export default function ShopPage() {
       toast({ title: "Unavailable", description: `${p.name} is currently unavailable.`, variant: "destructive" });
       return;
     }
-    addToCart({ id: p.id, name: p.name, price: p.price, image: p.image });
+    addToCart({ id: p.id, name: p.name, price: p.price, image: p.image, sku: p.sku });
     track('add_to_bag', { productId: p.id, price: p.price, sku: p.sku, source: 'collection' });
     toast({ title: "Added to selection", description: `${p.name} (${p.sku}) added to your selection.` });
   };

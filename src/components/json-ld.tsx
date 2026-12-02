@@ -10,7 +10,10 @@ export function OrganizationJsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }
 
-export function ProductJsonLd({ product }: { product: { name: string; description: string; image: string; price: number; sku: string; category: string; id: string } }) {
+export function ProductJsonLd({ product }: { product: { name: string; description: string; image: string; price: number; sku: string; category: string; id: string; stock?: number } }) {
+  const availability = product.stock === 0
+    ? 'https://schema.org/OutOfStock'
+    : 'https://schema.org/InStock';
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -23,7 +26,7 @@ export function ProductJsonLd({ product }: { product: { name: string; descriptio
       '@type': 'Offer',
       price: product.price,
       priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
+      availability,
       url: 'https://maisonpapillon.example.com/product/' + product.id,
     },
   };

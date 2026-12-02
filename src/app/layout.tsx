@@ -64,12 +64,20 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${raleway.variable} ${splineMono.variable}`}>
       <body className="font-body antialiased min-h-screen bg-background text-foreground">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-[0.12em]"
+        >
+          Skip to content
+        </a>
         <ErrorBoundary>
           <AuthProvider>
             <ChatProvider>
               <VoiceCallProvider>
                 <CartProvider>
-                  {children}
+                  <div id="main-content" tabIndex={-1} className="outline-none">
+                    {children}
+                  </div>
                   <VoiceCallOverlay />
                   <ChatOverlay />
                   <Toaster />

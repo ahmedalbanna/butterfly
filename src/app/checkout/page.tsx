@@ -211,9 +211,9 @@ export default function CheckoutPage() {
                       </div>
                       <div className="flex-1 min-w-0 pt-1">
                         <h3 className="font-headline text-base text-primary truncate">{item.name}</h3>
+                        {item.sku && <p className="font-mono text-[10px] tracking-[0.05em] text-muted-foreground uppercase mt-0.5">{item.sku}</p>}
                         <p className="font-mono text-[11px] text-muted-foreground tabular-nums mt-1">Qty {item.quantity}</p>
                       </div>
-                      <p className="font-mono text-sm tabular-nums text-primary pt-1">${(item.price * item.quantity).toLocaleString()}</p>
                     </div>
                   ))}
                 </div>

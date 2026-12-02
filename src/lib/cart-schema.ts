@@ -6,6 +6,7 @@ export const CartItemSchema = z.object({
   price: z.number().nonnegative(),
   image: z.string(),
   quantity: z.number().int().min(1),
+  sku: z.string().optional(),
 });
 
 export type CartItem = z.infer<typeof CartItemSchema>;
