@@ -15,6 +15,8 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { saveOrder, createOrderFromCart } from '@/lib/orders';
 import { track } from '@/lib/analytics';
+import { OsmMap, type MapLocation } from '@/components/map';
+import { reverseGeocode } from '@/lib/geocode';
 
 const checkoutSchema = z.object({
   email: z.string().email('Valid email required'),
@@ -36,6 +38,22 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const [isSuccess, setIsSuccess] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+
+  const DEFAULT_CHECKOUT_CENTER: MapLocation = { lat: 15.3694, lng: 44.1910, label: 'Sanaa, Yemen' };
+  const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
+  const [isGeocoding, setIsGeocoding] = useState(false);
+
+  const handleMapPick = async (location: MapLocation) => {
+    setSelectedLocation(location);
+    setIsGeocoding(true);
+    const result = await reverseGeocode(location.lat, location.lng);
+    setIsGeocoding(false);
+    if (!result) return;
+    if (result.address) form.setValue('address', result.address, { shouldDirty: true, shouldValidate: true });
+    if (result.city) form.setValue('city', result.city, { shouldDirty: true, shouldValidate: true });
+    if (result.postalCode) form.setValue('postalCode', result.postalCode, { shouldDirty: true, shouldValidate: true });
+    if (result.country) form.setValue('country', result.country, { shouldDirty: true, shouldValidate: true });
+  };
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -168,6 +186,19 @@ export default function CheckoutPage() {
                       <FormField control={form.control} name="country" render={({ field }) => (
                         <FormItem><FormLabel className={labelClass}>Country</FormLabel><FormControl><Input autoComplete="country-name" placeholder="France" className={fieldClass} {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
+                      <div className="space-y-3 pt-2">
+                        <p className={labelClass}>Delivery Location (Optional)</p>
+                        <p className="text-xs text-muted-foreground font-body leading-relaxed">Click the map to drop a pin. Address fields update when available; you can edit them before placing the order.</p>
+                        <OsmMap
+                          center={selectedLocation ?? DEFAULT_CHECKOUT_CENTER}
+                          marker={selectedLocation}
+                          zoom={selectedLocation ? 15 : 12}
+                          interactive
+                          onPick={handleMapPick}
+                          className="h-[280px] md:h-[320px]"
+                        />
+                        {isGeocoding && <p className="font-mono text-[10px] tracking-[0.05em] uppercase text-muted-foreground">Resolving address…</p>}
+                      </div>
                     </div>
                   </div>
 

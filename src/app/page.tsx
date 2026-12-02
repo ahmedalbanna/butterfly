@@ -14,6 +14,8 @@ import { track } from '@/lib/analytics';
 import Link from 'next/link';
 import { HomeCartSheet } from '@/components/home-cart-sheet';
 import { TypewriterEffect } from '@/components/typewriter-effect';
+import { OsmMap } from '@/components/map';
+import { BOUTIQUE_LOCATION, BOUTIQUE_MAP_ZOOM } from '@/lib/boutique';
 
 interface SparkleEffect {
   id: number;
@@ -315,6 +317,28 @@ export default function Home() {
           })}
         </section>
       ))}
+
+      <section aria-label="Visit the Maison" className="h-screen w-full snap-start relative flex items-center bg-background border-t border-border px-6 md:px-12 lg:px-24">
+        <div className="mx-auto max-w-maison w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="lg:col-span-5 space-y-5">
+            <p className="editorial-eyebrow text-accent">Visit the Maison</p>
+            <h2 className="text-3xl md:text-5xl font-headline font-normal tracking-[-0.02em] text-primary">Our Sanaa Atelier</h2>
+            <div className="space-y-3">
+              <p className="text-base md:text-lg font-body text-foreground leading-relaxed">{BOUTIQUE_LOCATION.address}</p>
+              <p className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted-foreground">{BOUTIQUE_LOCATION.addressLatin}</p>
+            </div>
+            <p className="text-sm font-body text-muted-foreground leading-relaxed">Private consultations by appointment.</p>
+          </div>
+          <div className="lg:col-span-7">
+            <OsmMap
+              center={{ lat: BOUTIQUE_LOCATION.lat, lng: BOUTIQUE_LOCATION.lng, label: BOUTIQUE_LOCATION.label }}
+              marker={{ lat: BOUTIQUE_LOCATION.lat, lng: BOUTIQUE_LOCATION.lng, label: BOUTIQUE_LOCATION.label }}
+              zoom={BOUTIQUE_MAP_ZOOM}
+              className="h-[320px] md:h-[420px]"
+            />
+          </div>
+        </div>
+      </section>
 
       {/* Side Chapter Nav */}
       <div className="fixed right-6 lg:right-12 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-6 z-40" role="navigation" aria-label="Category navigation">
