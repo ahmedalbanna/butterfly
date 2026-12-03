@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useRef, useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useToast } from '@/hooks/use-toast';
 import { productVoiceInquiry } from '@/ai/flows/product-voice-inquiry-flow';
 
@@ -22,6 +23,8 @@ const VoiceCallContext = createContext<VoiceCallContextType | undefined>(undefin
 const DEMO_AUDIO = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
 
 export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
+  const locale = useLocale();
+  const t = useTranslations('voice');
   const [isCalling, setIsCalling] = useState(false);
   const [isCallConnecting, setIsCallConnecting] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -55,22 +58,25 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
       setIsDemo(true);
       setIsCallConnecting(false);
       toast({
-        title: reason ? "Demo mode" : "Connected to Stylist (Demo)",
-        description: reason || `You are now listening to information about ${product.name}.`,
+        title: reason ? t('demoMode') : t('connectedDemo'),
+        description: reason || t('listeningTo', { name: product.name }),
       });
     };
 
-    // Try real TTS, fallback to demo on any failure (missing key, quota, network)
     connectTimeoutRef.current = setTimeout(async () => {
       try {
-        const result = await productVoiceInquiry({ productName: product.name, productMaterials: product.materials });
+        const result = await productVoiceInquiry({
+          productName: product.name,
+          productMaterials: product.materials,
+          locale: locale as 'en' | 'ar',
+        });
         if (result?.audioUri) {
           setAudioUrl(result.audioUri);
           setIsDemo(false);
           setIsCallConnecting(false);
           toast({
-            title: "Connected to Stylist",
-            description: `You are now listening to information about ${product.name}.`,
+            title: t('connected'),
+            description: t('listeningTo', { name: product.name }),
           });
         } else {
           fallbackToDemo();
@@ -79,9 +85,9 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
         const msg = e instanceof Error ? e.message : String(e);
         const isConfig = msg.includes('NVIDIA_API_KEY') || msg.includes('OPENAI_API_KEY') || msg.includes('not configured');
         if (isConfig) {
-          fallbackToDemo("AI voice not configured – playing demo audio.");
+          fallbackToDemo(t('demoAudio'));
         } else {
-          console.warn("TTS failed, using demo", e);
+          console.warn('TTS failed, using demo', e);
           fallbackToDemo();
         }
       } finally {
@@ -103,18 +109,20 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <VoiceCallContext.Provider value={{ 
-      isCalling, 
-      isCallConnecting, 
-      isMinimized,
-      audioUrl, 
-      isMuted, 
-      isDemo,
-      setIsMuted, 
-      setIsMinimized,
-      startCall, 
-      endCall 
-    }}>
+    <VoiceCallContext.Provider
+      value={{
+        isCalling,
+        isCallConnecting,
+        isMinimized,
+        audioUrl,
+        isMuted,
+        isDemo,
+        setIsMuted,
+        setIsMinimized,
+        startCall,
+        endCall,
+      }}
+    >
       {children}
     </VoiceCallContext.Provider>
   );

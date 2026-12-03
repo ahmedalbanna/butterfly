@@ -10,10 +10,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['var(--font-playfair)', 'Playfair Display', 'serif'],
-        headline: ['var(--font-playfair)', 'Playfair Display', 'serif'],
-        body: ['var(--font-raleway)', 'Raleway', 'sans-serif'],
-        sans: ['var(--font-raleway)', 'Raleway', 'sans-serif'],
+        display: ['var(--font-noto-kufi)', 'var(--font-playfair)', 'Playfair Display', 'serif'],
+        headline: ['var(--font-noto-kufi)', 'var(--font-playfair)', 'Playfair Display', 'serif'],
+        body: ['var(--font-raleway)', 'var(--font-noto-kufi)', 'Raleway', 'sans-serif'],
+        sans: ['var(--font-raleway)', 'var(--font-noto-kufi)', 'Raleway', 'sans-serif'],
         mono: ['var(--font-spline-mono)', 'Spline Sans Mono', 'monospace'],
         code: ['var(--font-spline-mono)', 'Spline Sans Mono', 'monospace'],
       },

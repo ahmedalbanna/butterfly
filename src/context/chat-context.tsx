@@ -1,6 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { aiStylistChat } from '@/ai/flows/ai-stylist-chat-flow';
 import { useToast } from '@/hooks/use-toast';
 
@@ -32,18 +33,22 @@ function loadPersisted(): Message[] | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Array<Omit<Message, 'timestamp'> & { timestamp: string }>;
-    return parsed.map(m => ({ ...m, timestamp: new Date(m.timestamp) }));
-  } catch { return null; }
+    return parsed.map((m) => ({ ...m, timestamp: new Date(m.timestamp) }));
+  } catch {
+    return null;
+  }
 }
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
+  const locale = useLocale();
+  const t = useTranslations('chat');
   const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: 'welcome',
       role: 'model',
-      content: "Welcome to Maison Papillon. I am your private stylist. Share the occasion, materials, or silhouette you have in mind, and I will guide you to the pieces that suit it.",
+      content: t('welcome'),
       timestamp: new Date(),
-    }
+    },
   ]);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -63,6 +68,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [messages]);
 
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.id === 'welcome' && prev[0]?.role === 'model') {
+        if (prev[0].content === t('welcome')) return prev;
+        return [{ ...prev[0], content: t('welcome') }];
+      }
+      return prev;
+    });
+  }, [locale, t]);
+
   const openChat = useCallback(() => setIsChatOpen(true), []);
   const closeChat = useCallback(() => setIsChatOpen(false), []);
   const clearChat = useCallback(() => {
@@ -70,78 +85,96 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       {
         id: 'welcome',
         role: 'model',
-        content: "Welcome to Maison Papillon. I am your private stylist. Share the occasion, materials, or silhouette you have in mind, and I will guide you to the pieces that suit it.",
+        content: t('welcome'),
         timestamp: new Date(),
-      }
+      },
     ]);
-    try { localStorage.removeItem(STORAGE_KEY); } catch {}
-  }, []);
-
-  const sendMessage = useCallback(async (content: string) => {
-    const trimmed = content.trim();
-    if (!trimmed) return;
-    if (isTyping) return;
-
-    // Rate limit
-    const now = Date.now();
-    sendTimesRef.current = sendTimesRef.current.filter(t => now - t < RATE_LIMIT_WINDOW_MS);
-    if (sendTimesRef.current.length >= RATE_LIMIT_MAX) {
-      toast({ title: "Please slow down", description: `You can send ${RATE_LIMIT_MAX} messages per minute. Please wait a moment.`, variant: "destructive" });
-      return;
-    }
-    sendTimesRef.current.push(now);
-
-    const userMessage: Message = {
-      id: now.toString(),
-      role: 'user',
-      content: trimmed,
-      timestamp: new Date(),
-    };
-
-    // Compute history before appending correctly (avoid stale closure)
-    const historyForCall = [...messages, userMessage].slice(-11).slice(0, -1).map(msg => ({
-      role: msg.role,
-      content: msg.content
-    }));
-
-    setMessages(prev => [...prev, userMessage]);
-    setIsTyping(true);
-
     try {
-      const responseText = await aiStylistChat({ message: trimmed, history: historyForCall });
-      
-      const modelMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'model',
-        content: responseText,
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }, [t]);
+
+  const sendMessage = useCallback(
+    async (content: string) => {
+      const trimmed = content.trim();
+      if (!trimmed) return;
+      if (isTyping) return;
+
+      const now = Date.now();
+      sendTimesRef.current = sendTimesRef.current.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+      if (sendTimesRef.current.length >= RATE_LIMIT_MAX) {
+        toast({
+          title: t('errorRateLimit'),
+          variant: 'destructive',
+        });
+        return;
+      }
+      sendTimesRef.current.push(now);
+
+      const userMessage: Message = {
+        id: now.toString(),
+        role: 'user',
+        content: trimmed,
         timestamp: new Date(),
       };
-      
-      setMessages(prev => [...prev, modelMessage]);
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Unable to reach stylist. Please try again.";
-      const isConfigError = message.includes('NVIDIA_API_KEY') || message.includes('OPENAI_API_KEY') || message.includes('not configured');
-      toast({
-        title: isConfigError ? "Stylist unavailable" : "Message not sent",
-        description: isConfigError ? "AI is not configured. Please add NVIDIA_API_KEY or OPENAI_API_KEY." : message,
-        variant: "destructive",
-      });
-      console.error("Chat error:", error);
-    } finally {
-      setIsTyping(false);
-    }
-  }, [messages, isTyping, toast]);
+
+      const historyForCall = [...messages, userMessage]
+        .slice(-11)
+        .slice(0, -1)
+        .map((msg) => ({
+          role: msg.role,
+          content: msg.content,
+        }));
+
+      setMessages((prev) => [...prev, userMessage]);
+      setIsTyping(true);
+
+      try {
+        const responseText = await aiStylistChat({
+          message: trimmed,
+          history: historyForCall,
+          locale: locale as 'en' | 'ar',
+        });
+
+        const modelMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'model',
+          content: responseText,
+          timestamp: new Date(),
+        };
+
+        setMessages((prev) => [...prev, modelMessage]);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : t('errorGeneric');
+        const isConfigError =
+          message.includes('NVIDIA_API_KEY') ||
+          message.includes('OPENAI_API_KEY') ||
+          message.includes('not configured');
+        toast({
+          title: isConfigError ? t('errorUnavailable') : t('errorGeneric'),
+          description: isConfigError ? t('errorNotConfigured') : message,
+          variant: 'destructive',
+        });
+        console.error('Chat error:', error);
+      } finally {
+        setIsTyping(false);
+      }
+    },
+    [messages, isTyping, toast, locale, t],
+  );
 
   return (
-    <ChatContext.Provider value={{ 
-      messages, 
-      isChatOpen, 
-      isTyping, 
-      openChat, 
-      closeChat, 
-      sendMessage,
-      clearChat
-    }}>
+    <ChatContext.Provider
+      value={{
+        messages,
+        isChatOpen,
+        isTyping,
+        openChat,
+        closeChat,
+        sendMessage,
+        clearChat,
+      }}
+    >
       {children}
     </ChatContext.Provider>
   );

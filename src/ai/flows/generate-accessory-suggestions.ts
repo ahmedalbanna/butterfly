@@ -13,34 +13,36 @@
 
 import { z } from 'zod';
 import { assertAIConfigured, getAIModel, getOpenAIClient } from '@/ai/genkit';
-import { PRODUCTS } from '@/lib/products';
+import { PRODUCTS, getLocalizedProduct } from '@/lib/products';
 
-const GenerateAccessorySuggestionsInputSchema = z.object({
-  imageUri: z
-    .string()
-    .optional()
-    .describe(
-      "A photo of an outfit, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
-  styleDescription: z
-    .string()
-    .optional()
-    .describe("A text description of the user's style."),
-}).refine(data => !!data.imageUri !== !!data.styleDescription, {
-  message: 'Either imageUri or styleDescription must be provided, but not both.',
-});
+const GenerateAccessorySuggestionsInputSchema = z
+  .object({
+    imageUri: z
+      .string()
+      .optional()
+      .describe(
+        "A photo of an outfit, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      ),
+    styleDescription: z.string().optional().describe("A text description of the user's style."),
+    locale: z.enum(['en', 'ar']).optional().default('en'),
+  })
+  .refine((data) => !!data.imageUri !== !!data.styleDescription, {
+    message: 'Either imageUri or styleDescription must be provided, but not both.',
+  });
 
-export type GenerateAccessorySuggestionsInput = z.infer<typeof GenerateAccessorySuggestionsInputSchema>;
+export type GenerateAccessorySuggestionsInput = z.input<typeof GenerateAccessorySuggestionsInputSchema>;
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- schema kept for documentation; use server files cannot export non-async values
 const GenerateAccessorySuggestionsOutputSchema = z.object({
   suggestions: z.array(z.string()).describe('A list of suggested accessories.'),
 });
 
 export type GenerateAccessorySuggestionsOutput = z.infer<typeof GenerateAccessorySuggestionsOutputSchema>;
 
-const CATALOG_NAMES = PRODUCTS.map(
-  (p) => `${p.name} [${p.sku}] (${p.category}, $${p.price.toLocaleString()})`
-).join('; ');
+const CATALOG_NAMES = PRODUCTS.map((p) => {
+  const en = getLocalizedProduct(p, 'en');
+  return `${en.name} [${p.sku}] (${p.category}, $${p.price.toLocaleString('en-US')})`;
+}).join('; ');
 
 function parseSuggestions(text: string): string[] {
   try {
@@ -103,11 +105,12 @@ Return ONLY valid JSON in this shape: {"suggestions":["Product Name","Product Na
   const text = completion.choices[0]?.message?.content?.trim() || '{"suggestions":[]}';
   const suggestions = parseSuggestions(text);
 
-  const valid = new Set(PRODUCTS.map((p) => p.name));
+  const valid = new Set(PRODUCTS.map((p) => getLocalizedProduct(p, 'en').name));
   const filtered = suggestions.filter((s) => valid.has(s));
   if (filtered.length > 0) return { suggestions: filtered.slice(0, 5) };
 
-  // Fallback: return top in-stock catalog picks rather than invalid model output
-  const fallback = PRODUCTS.filter((p) => p.stock > 0).slice(0, 3).map((p) => p.name);
+  const fallback = PRODUCTS.filter((p) => p.stock > 0)
+    .slice(0, 3)
+    .map((p) => getLocalizedProduct(p, 'en').name);
   return { suggestions: fallback };
 }

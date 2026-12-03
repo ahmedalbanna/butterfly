@@ -2,7 +2,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { CartItemSchema, CartArraySchema, type CartItem } from '@/lib/cart-schema';
+import { CartArraySchema, type CartItem } from '@/lib/cart-schema';
 import { PRODUCTS } from '@/lib/products';
 export { CartItemSchema, type CartItem } from '@/lib/cart-schema';
 

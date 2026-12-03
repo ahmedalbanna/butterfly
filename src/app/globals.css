@@ -5,6 +5,12 @@
 
 @layer base {
   :root {
+    /* Font fallbacks (offline-safe; next/font/google used in dev when available) */
+    --font-playfair: 'Playfair Display', serif;
+    --font-raleway: 'Raleway', sans-serif;
+    --font-spline-mono: 'Spline Sans Mono', monospace;
+    --font-noto-kufi: 'Noto Kufi Arabic', sans-serif;
+
     /* Maison Papillon — light (alabaster) */
     --background: 40 33% 97%;           /* #FBF9F6 */
     --foreground: 90 6% 11%;            /* #1B1C1A */

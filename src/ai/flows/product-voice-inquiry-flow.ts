@@ -14,10 +14,12 @@ import { assertAIConfigured, getOpenAIClient } from '@/ai/genkit';
 const ProductVoiceInquiryInputSchema = z.object({
   productName: z.string().describe('The name of the product.'),
   productMaterials: z.string().describe('The materials used in the product.'),
+  locale: z.enum(['en', 'ar']).optional().default('en'),
 });
 
-export type ProductVoiceInquiryInput = z.infer<typeof ProductVoiceInquiryInputSchema>;
+export type ProductVoiceInquiryInput = z.input<typeof ProductVoiceInquiryInputSchema>;
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- schema kept for documentation; use server files cannot export non-async values
 const ProductVoiceInquiryOutputSchema = z.object({
   audioUri: z.string().describe('The audio data URI of the generated voice response.'),
 });
@@ -39,11 +41,15 @@ export async function productVoiceInquiry(input: ProductVoiceInquiryInput): Prom
 
   const client = getOpenAIClient();
   const voice = process.env.OPENAI_TTS_VOICE || 'alloy';
-  const promptText = `Thank you for your interest in ${parsed.data.productName}. This piece is crafted from ${parsed.data.productMaterials}. I can speak to its proportions, how it sits, and what it pairs with from the Maison Papillon collection. Which detail would you like to examine first?`;
+  const { productName, productMaterials, locale } = parsed.data;
+  const promptText =
+    locale === 'ar'
+      ? `شكرًا لاهتمامكِ بقطعة ${productName}. صُنعت هذه القطعة من ${productMaterials}. يسعدني أن أتحدث عن نسبها، وكيفية ارتدائها، وما الذي ينسجم معها من مجموعة Maison Papillon. أي تفصيل تودين استكشافه أولًا؟`
+      : `Thank you for your interest in ${productName}. This piece is crafted from ${productMaterials}. I can speak to its proportions, how it sits, and what it pairs with from the Maison Papillon collection. Which detail would you like to examine first?`;
 
   const response = await client.audio.speech.create({
     model: ttsModel,
-    voice: voice as any,
+    voice: voice as Parameters<typeof client.audio.speech.create>[0]["voice"],
     input: promptText,
     response_format: 'mp3',
   });
